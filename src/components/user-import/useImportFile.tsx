@@ -6,6 +6,7 @@ import { ImportLine, ParsedStats, Progress, ImportResult, ChangeStats } from "./
 import dataProvider from "../../providers/data";
 import { returnMXID, generateRandomMXID } from "../../utils/mxid";
 import { generateRandomPassword } from "../../utils/password";
+import { forIdentityProvider } from "../../watcha/users"; // watcha+
 import createLogger from "../../utils/logger";
 
 const log = createLogger("import");
@@ -174,7 +175,7 @@ const useImportFile = () => {
   const [skippedRecords, setSkippedRecords] = useState<string>("");
 
   const [conflictMode, setConflictMode] = useState<"stop" | "skip">("stop");
-  const [useridMode, setUseridMode] = useState<"update" | "ignore">("update");
+  const [useridMode, setUseridMode] = useState<"update" | "ignore" | "keycloak">("update"); // watcha! + keycloak
 
   const translate = useTranslate();
   const notify = useNotify();
@@ -241,7 +242,7 @@ const useImportFile = () => {
       return;
     }
 
-    const value = e.target.value as "update" | "ignore";
+    const value = e.target.value as "update" | "ignore" | "keycloak"; // watcha! + keycloak
     setUseridMode(value);
   };
 
@@ -284,6 +285,16 @@ const useImportFile = () => {
         userRecord.deactivated = anyToBoolean(userRecord.deactivated);
         userRecord.is_guest = anyToBoolean(userRecord.is_guest);
         userRecord.admin = anyToBoolean(userRecord.admin);
+        // watcha+ mode « keycloak » : rien à chercher côté Synapse, le hub fabrique l'identifiant
+        if (useridMode === "keycloak") {
+          if (!dryRun) await dataProvider.create("users", { data: forIdentityProvider(userRecord) });
+          succeededRecords.push(userRecord);
+          entriesDone++;
+          setProgress({ done: entriesDone, limit: csvData.length });
+          continue;
+        }
+        // +watcha
+
         // Skip cryptographic random generation entirely when neither password nor user id needs one.
         if (useridMode === "ignore" || userRecord.id === undefined || userRecord.id === "") {
           userRecord.id = generateRandomMXID();

@@ -25,13 +25,14 @@ import { jsonClient } from "../../providers/http";
 import { User, UsernameAvailabilityResult } from "../../providers/types";
 import type { SynapseDataProvider } from "../../providers/types";
 import { isMAS } from "../../providers/data/mas";
+import { WatchaUserCreate } from "../../watcha/UserCreate"; // watcha+
 import { choices_medium, choices_type, validateUser, validateAddress, UserPasswordInput } from "./Edit";
 
 export const UserCreate = (props: CreateProps) => {
   if (isMAS()) {
     return <MASUserCreate {...props} />;
   }
-  return <SynapseUserCreate {...props} />;
+  return <WatchaUserCreate {...props} />; // watcha! e-mail obligatoire, identifiant facultatif (était SynapseUserCreate)
 };
 
 const MASUserCreate = (props: CreateProps) => {
@@ -107,7 +108,8 @@ const MASUserCreate = (props: CreateProps) => {
   );
 };
 
-const SynapseUserCreate = (props: CreateProps) => {
+export const SynapseUserCreate = (props: CreateProps) => {
+  // watcha! exporté, remplacé par WatchaUserCreate
   const dataProvider = useDataProvider();
   const translate = useTranslate();
   const redirect = useRedirect();

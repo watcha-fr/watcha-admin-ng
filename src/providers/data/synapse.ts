@@ -23,6 +23,7 @@ import {
 import { returnMXID } from "../../utils/mxid";
 import { sha256Hex } from "../../utils/hash";
 import { normalizeTS } from "../../utils/date";
+import { withWatchaUsers } from "../../watcha/users"; // watcha+
 
 // Gets Synapse server version via /_synapse/admin/v1/server_version.
 export const getServerVersion = async (baseUrl: string, signal?: AbortSignal): Promise<string> => {
@@ -61,7 +62,8 @@ export const synapseRegistrationTokensResource: SynapseRegistrationTokensResourc
 };
 
 export const synapseResourceMap = {
-  users: {
+  users: withWatchaUsers({
+    // watcha! création par le hub, réponse {user_id} (était un objet simple)
     path: "/_synapse/admin/v2/users",
     listPath: "/_synapse/admin/v3/users",
     map: (u: User) => ({
@@ -88,7 +90,7 @@ export const synapseResourceMap = {
       body: { erase: true },
       method: "POST",
     }),
-  },
+  }), // +watcha
   rooms: {
     path: "/_synapse/admin/v1/rooms",
     map: (r: Room) => ({

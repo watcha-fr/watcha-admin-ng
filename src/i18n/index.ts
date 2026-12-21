@@ -4,6 +4,7 @@ import { resolveBrowserLocale } from "react-admin";
 
 import type { SynapseTranslationMessages } from "./types";
 import { loadCountryLocale } from "../utils/countries";
+import { watchaMessages } from "../watcha/i18n"; // watcha+
 
 const supportedLocales = ["en", "de", "fa", "fr", "it", "ja", "pt", "ru", "uk", "zh"] as const;
 type SupportedLocale = (typeof supportedLocales)[number];
@@ -22,10 +23,10 @@ const localeLabels: { locale: SupportedLocale; name: string }[] = [
 ];
 
 const loaders: Record<SupportedLocale, () => Promise<SynapseTranslationMessages>> = {
-  en: () => import("./en").then(m => m.default),
+  en: () => import("./en").then(m => merge({}, m.default, watchaMessages.en)), // watcha! (était m.default)
   de: () => import("./de").then(m => m.default),
   fa: () => import("./fa").then(m => m.default),
-  fr: () => import("./fr").then(m => m.default),
+  fr: () => import("./fr").then(m => merge({}, m.default, watchaMessages.fr)), // watcha! (était m.default)
   it: () => import("./it").then(m => m.default),
   ja: () => import("./ja").then(m => m.default),
   pt: () => import("./pt").then(m => m.default),

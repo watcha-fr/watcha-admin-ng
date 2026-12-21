@@ -9,6 +9,7 @@ import { SynapseDataProvider } from "../types";
 import { isMAS } from "./mas-utils";
 import { deleteUserMedia } from "./synapse-actions";
 import { invalidateManyRefCache } from "./synapse";
+import { dropUnchangedUserFields } from "../../watcha/users"; // watcha+
 
 // Wraps a base SynapseDataProvider with lifecycle callbacks for user/room resources; this is the app's dataProvider.
 export const wrapWithLifecycle = (base: SynapseDataProvider): SynapseDataProvider =>
@@ -139,6 +140,8 @@ export const wrapWithLifecycle = (base: SynapseDataProvider): SynapseDataProvide
           params.meta = { ...params.meta, userErased: true };
           return params;
         }
+
+        dropUnchangedUserFields(params); // watcha+ le PUT n'envoie que ce qui change
 
         if (avatarErase) {
           params.data.avatar_url = "";

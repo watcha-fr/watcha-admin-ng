@@ -59,6 +59,8 @@ const StatsCard = ({
                   <NativeSelect onChange={onUseridModeChanged} value={useridMode} disabled={progress !== null}>
                     <option value={"ignore"}>{translate("import_users.cards.ids.mode.ignore")}</option>
                     <option value={"update"}>{translate("import_users.cards.ids.mode.update")}</option>
+                    {/* watcha+ */}
+                    <option value={"keycloak"}>{translate("watcha.import.mode_keycloak")}</option>
                   </NativeSelect>
                 )}
               </Stack>

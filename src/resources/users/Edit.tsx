@@ -136,6 +136,7 @@ import { formatBytes } from "../../utils/formatBytes";
 import { generateRandomPassword } from "../../utils/password";
 import { UserPreventSelfDelete } from "./List";
 import { Datagrid, EmptyState } from "../../components/layout";
+import { WATCHA_SHOWS_ERASED } from "../../watcha/users"; // watcha+
 
 // Shared constants, also used by Create.tsx
 export const choices_medium = [
@@ -1093,20 +1094,12 @@ export const UserEdit = (props: EditProps) => {
           <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 4, width: "100%" }}>
             {!isMAS() && (
               <Box sx={{ flex: 1 }}>
-                <UserBooleanInput
-                  source="suspended"
-                  helperText="resources.users.helper.suspend"
-                  icon={<BlockIcon fontSize="small" />}
-                />
-                <UserBooleanInput
-                  source="shadow_banned"
-                  helperText="resources.users.helper.shadow_ban"
-                  icon={<VisibilityOffIcon fontSize="small" />}
-                />
+                {/* watcha! « Désactivé » = verrou suivi par la synchro NC/KC ; suspended, shadow_banned retirés */}
                 <UserBooleanInput
                   sx={{ color: theme.palette.warning.main }}
                   source="locked"
-                  helperText="resources.users.helper.lock"
+                  label="watcha.users.fields.disabled"
+                  helperText="watcha.users.helper.disabled"
                   icon={<LockIcon fontSize="small" />}
                 />
               </Box>
@@ -1148,13 +1141,16 @@ export const UserEdit = (props: EditProps) => {
                 helperText="resources.users.helper.admin"
                 icon={<AdminPanelSettingsIcon fontSize="small" />}
               />
-              <UserBooleanInput
-                sx={{ color: theme.palette.error.main }}
-                source="deactivated"
-                helperText="resources.users.helper.deactivate"
-                icon={<NoAccountsIcon fontSize="small" />}
-              />
-              {!isMAS() && (
+              {/* watcha! désactivation Synapse seulement via « Supprimer l'utilisateur » : elle vide les salons */}
+              {isMAS() && (
+                <UserBooleanInput
+                  sx={{ color: theme.palette.error.main }}
+                  source="deactivated"
+                  helperText="resources.users.helper.deactivate"
+                  icon={<NoAccountsIcon fontSize="small" />}
+                />
+              )}
+              {!isMAS() && WATCHA_SHOWS_ERASED && (
                 <ErasedBooleanInput
                   sx={{ color: theme.palette.error.main, marginLeft: "25px" }}
                   source="erased"
