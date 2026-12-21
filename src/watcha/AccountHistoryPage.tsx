@@ -15,8 +15,8 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useTranslate } from "react-admin";
 
-import { mxcUrlToHttp } from "../synapse/dataProvider";
 import { watchaGet } from "./api";
+import { authenticatedThumbnail } from "./identity";
 import { useWatchaConfig } from "./useWatchaConfig";
 import { WatchaPage } from "./WatchaPage";
 
@@ -63,6 +63,25 @@ export const latestPerUser = (entries: AuditEntry[]) => {
     if (!known || timeOf(entry) > timeOf(known)) latest.set(entry.user_id, entry);
   }
   return [...latest.values()];
+};
+
+const EntryAvatar = ({ entry }: { entry: AuditEntry }) => {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    let alive = true;
+    if (entry.avatar_url)
+      authenticatedThumbnail(entry.avatar_url).then(url => {
+        if (alive) setSrc(url);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [entry.avatar_url]);
+  return (
+    <Avatar alt={entry.display_name || entry.user_id} src={src} sx={{ width: 32, height: 32 }}>
+      {(entry.display_name || entry.user_id.replace(/^@/, ""))[0]?.toUpperCase()}
+    </Avatar>
+  );
 };
 
 const EmailCell = ({ entry }: { entry: AuditEntry }) => {
@@ -156,13 +175,7 @@ export const AccountHistoryPage = () => {
             return (
               <TableRow key={`${entry.user_id}-${entry.timestamp}`}>
                 <TableCell>
-                  <Avatar
-                    alt={entry.display_name || entry.user_id}
-                    src={entry.avatar_url ? (mxcUrlToHttp(entry.avatar_url) ?? undefined) : undefined}
-                    sx={{ width: 32, height: 32 }}
-                  >
-                    {(entry.display_name || entry.user_id.replace(/^@/, ""))[0]?.toUpperCase()}
-                  </Avatar>
+                  <EntryAvatar entry={entry} />
                 </TableCell>
                 <TableCell>{entry.user_id}</TableCell>
                 <TableCell>{entry.display_name}</TableCell>

@@ -2,6 +2,7 @@ import { AuthProvider, Options } from "react-admin";
 
 import storage from "../storage";
 import { buildUrl, clearStoredAuth, fetchJson, fetchJsonWithAuth, normalizeBaseUrl, splitMxid } from "./synapse";
+import { withProfile } from "../watcha/identity"; // watcha+
 
 /** Credentials accepted by the react-admin login form and SSO callback flow. */
 interface LoginParams {
@@ -127,7 +128,7 @@ const authProvider: AuthProvider = {
   /** Expose the cached user ID so react-admin can render identity-aware UI. */
   getIdentity: () => {
     const identity = getStoredIdentity();
-    return identity ? Promise.resolve(identity) : Promise.reject();
+    return identity ? withProfile(identity) : Promise.reject(); // watcha! nom d'affichage et avatar du profil
   },
   /** Keep access checks aligned with the current all-or-nothing authenticated admin model. */
   canAccess: async () => hasAccessToken(),
