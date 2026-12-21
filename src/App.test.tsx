@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor, waitForElementToBeRemoved } from "@testing-library/react";
 import App from "./App";
 import englishMessages from "./i18n/en";
+import { watchaMessages } from "./watcha/i18n"; // watcha+ accueil au nom de Watcha
 
 // Keep auth decisions deterministic so each test can choose the logged-in state explicitly.
 const mockedAuthProvider = vi.hoisted(() => ({
@@ -116,17 +117,19 @@ describe("App", { concurrent: false }, () => {
 
     await screen.findByLabelText("Close menu");
     await screen.findByText("Alice");
-    expect(screen.queryByText(englishMessages.synapseadmin.auth.welcome)).toBeNull();
+    expect(screen.queryByText(watchaMessages.en.synapseadmin.auth.welcome)).toBeNull();
     await waitFor(() => expect(mockedAuthProvider.checkAuth).toHaveBeenCalled());
   });
 
   it("renders login page when not authenticated", async () => {
     render(<App />);
-    const progressBar = screen.queryByRole('progressbar');
+    const progressBar = screen.queryByRole("progressbar");
     if (progressBar) {
       await waitForElementToBeRemoved(progressBar);
     }
-    expect(await screen.findByText(englishMessages.synapseadmin.auth.welcome, undefined, { timeout: 5000 })).toBeTruthy();
+    expect(
+      await screen.findByText(watchaMessages.en.synapseadmin.auth.welcome, undefined, { timeout: 5000 })
+    ).toBeTruthy();
     expect(screen.getByRole("textbox", { name: englishMessages.ra.auth.username })).toBeTruthy();
     expect(screen.getByText(englishMessages.ra.auth.password)).toBeTruthy();
     expect(screen.getByRole("textbox", { name: englishMessages.synapseadmin.auth.base_url })).toBeTruthy();
@@ -149,11 +152,13 @@ describe("App", { concurrent: false }, () => {
 
     render(<App />);
 
-    const progressBar = screen.queryByRole('progressbar');
+    const progressBar = screen.queryByRole("progressbar");
     if (progressBar) {
       await waitForElementToBeRemoved(progressBar);
     }
-    expect(await screen.findByText(englishMessages.synapseadmin.auth.welcome, undefined, { timeout: 5000 })).toBeTruthy();
+    expect(
+      await screen.findByText(watchaMessages.en.synapseadmin.auth.welcome, undefined, { timeout: 5000 })
+    ).toBeTruthy();
     expect(screen.queryByText(englishMessages.import_users.title)).toBeNull();
   });
 });

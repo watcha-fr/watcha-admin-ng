@@ -12,6 +12,7 @@ interface Threepid {
 interface UsersDescriptor {
   create: (data: RaRecord) => { endpoint: string; body?: Record<string, unknown>; method: "POST" | "PUT" };
   map: (json: never) => RaRecord;
+  delete?: (params: never) => { endpoint: string; body?: Record<string, unknown>; method?: "DELETE" | "POST" | "PUT" };
 }
 
 const parseThreepids = (value: unknown): Threepid[] => {
