@@ -1,5 +1,5 @@
-import { Card, CardContent, Grid, MenuItem, TextField } from "@mui/material";
-import { useState } from "react";
+import { Card, CardContent, Grid, MenuItem, Skeleton, TextField } from "@mui/material";
+import { useEffect, useState } from "react";
 import { useTranslate } from "react-admin";
 
 import { WatchaPage } from "./WatchaPage";
@@ -19,6 +19,8 @@ const PANELS: { key: string; id: number }[] = [
   { key: "mobile_notifications", id: 110 },
   { key: "usage", id: 107 },
 ];
+
+const PANELS_AT_ONCE = 2;
 
 const RANGES = ["now-1h", "now-6h", "now-24h", "now-7d", "now-30d"];
 
@@ -41,6 +43,9 @@ export const panelUrl = (baseUrl: string, panelId: number, range: string) => {
 export const DashboardPage = () => {
   const translate = useTranslate();
   const [range, setRange] = useState("now-24h");
+  // Grafana shares the console's process (same site): loading every panel at once freezes the menu.
+  const [loaded, setLoaded] = useState(0);
+  useEffect(() => setLoaded(0), [range]);
   const baseUrl = localStorage.getItem("base_url") || "";
 
   return (
@@ -60,17 +65,23 @@ export const DashboardPage = () => {
         ))}
       </TextField>
       <Grid container spacing={2}>
-        {PANELS.map(panel => (
+        {PANELS.map((panel, index) => (
           <Grid key={panel.key} size={{ xs: 12, lg: 6 }}>
             <Card variant="outlined">
               <CardContent sx={{ p: 1, "&:last-child": { pb: 1 } }}>
-                <iframe
-                  title={translate(`watcha.dashboard.panels.${panel.key}`)}
-                  src={panelUrl(baseUrl, panel.id, range)}
-                  width="100%"
-                  height="300"
-                  style={{ border: 0 }}
-                />
+                {index < loaded + PANELS_AT_ONCE ? (
+                  <iframe
+                    title={translate(`watcha.dashboard.panels.${panel.key}`)}
+                    src={panelUrl(baseUrl, panel.id, range)}
+                    loading="lazy"
+                    width="100%"
+                    height="300"
+                    style={{ border: 0, display: "block" }}
+                    onLoad={() => setLoaded(count => Math.max(count, index + 1))}
+                  />
+                ) : (
+                  <Skeleton variant="rectangular" height={300} />
+                )}
               </CardContent>
             </Card>
           </Grid>
