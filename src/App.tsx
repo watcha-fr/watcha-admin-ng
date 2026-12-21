@@ -39,6 +39,7 @@ import dataProvider from "./providers/data";
 import { isMAS } from "./providers/data/mas";
 import { lightTheme, darkTheme } from "./assets/theme";
 import { AdminLayout } from "./components/layout";
+import { watchaResources } from "./watcha/resources"; // watcha+
 
 const Route = reactRouterProvider.Route;
 const queryClient = new QueryClient();
@@ -91,6 +92,10 @@ export const App = ({ i18nProvider }: { i18nProvider: I18nProvider }) => {
         </CustomRoutes>
         <Resource {...users} />
         <Resource {...rooms} />
+        {/* watcha+ */}
+        {watchaResources.map(r => (
+          <Resource key={r.name} {...r} />
+        ))}
         <Resource {...userMediaStats} />
         <Resource name="database_room_statistics" />
         <Resource {...reports} />
