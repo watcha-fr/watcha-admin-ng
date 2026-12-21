@@ -1,7 +1,6 @@
 import EventIcon from "@mui/icons-material/Event";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import FastForwardIcon from "@mui/icons-material/FastForward";
-import MessageIcon from "@mui/icons-material/Message";
 import UserIcon from "@mui/icons-material/Group";
 import GroupWorkIcon from "@mui/icons-material/GroupWork";
 import HttpsIcon from "@mui/icons-material/Https";
@@ -48,7 +47,6 @@ import {
 } from "react-admin";
 import { RoomHierarchy } from "../../components/rooms/RoomHierarchy";
 import { EventLookupDialog } from "../../components/rooms/EventLookupDialog";
-import { RoomMessages } from "../../components/rooms/RoomMessages";
 import AvatarField from "../../components/users/fields/AvatarField";
 import { BlockRoomButton } from "../../components/users/buttons/BlockRoomButton";
 import DeleteRoomButton from "../../components/users/buttons/DeleteRoomButton";
@@ -630,9 +628,7 @@ const RoomShowLayout = () => {
         <RoomStateTab />
       </Tab>
 
-      <Tab label="ketesa.rooms.tabs.messages" icon={<MessageIcon />} path="messages">
-        <RoomMessages />
-      </Tab>
+      {/* watcha! onglet Messages (lecture des messages du salon par l'admin) retiré */}
 
       {isSpace && (
         <Tab label="ketesa.rooms.tabs.hierarchy" icon={<AccountTreeIcon />} path="hierarchy">
