@@ -1,4 +1,5 @@
 import { Button, CardActions } from "@mui/material";
+import { useEffect, useRef } from "react"; // watcha+
 import { useLogin, useTranslate } from "react-admin";
 
 import createLogger from "../../utils/logger";
@@ -31,6 +32,20 @@ export const LoginButtons = ({ probeState, loginMethod, loading }: LoginButtonsP
     )}`;
     window.location.href = ssoFullUrl;
   };
+
+  // watcha+ arrivé d'Element avec un serveur imposé : on part au SSO sans clic, sauf ?no_auto_redirect=1
+  const autoSSODone = useRef(false);
+  useEffect(() => {
+    if (autoSSODone.current || loading || loginMethod !== "credentials" || probeState.tag !== "ready") return;
+    const { caps } = probeState;
+    if (!caps.sso || (caps.suppressPassword && caps.oidc)) return;
+    const params = new URLSearchParams(window.location.search);
+    const imposed = params.get("server") ?? params.get("homeserver_url");
+    if (!imposed || params.get("no_auto_redirect") === "1" || params.has("loginToken")) return;
+    autoSSODone.current = true;
+    handleSSO();
+  });
+  // +watcha
 
   const handleOIDC = () => {
     if (probeState.tag !== "ready") {

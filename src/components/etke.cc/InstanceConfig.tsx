@@ -28,7 +28,7 @@ let instanceConfig: InstanceConfig = {
   logo_url: "",
   favicon_url: "",
   background_url: "",
-  disabled: {},
+  disabled: { attributions: true }, // watcha! pas de pied de page ni de don etke.cc (était {})
 };
 
 type InstanceConfigListener = () => void;
@@ -79,7 +79,7 @@ export const ClearInstanceConfig = () => {
     logo_url: "",
     favicon_url: "",
     background_url: "",
-    disabled: {},
+    disabled: { attributions: true }, // watcha! (était {})
   };
   notifyInstanceConfigListeners();
 };

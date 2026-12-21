@@ -7,6 +7,9 @@ import ServerStatusPage from "./ServerStatusPage";
 import englishMessages from "../../i18n/en";
 import { ServerProcessResponse, ServerStatusComponent, ServerStatusResponse } from "../../providers/types";
 
+// watcha+ attribution etke.cc masquée par défaut chez nous : le test la réaffiche
+vi.mock("./EtkeAttribution", () => ({ EtkeAttribution: ({ children }: { children?: unknown }) => children }));
+
 const i18nProvider = polyglotI18nProvider(() => englishMessages, "en", [{ locale: "en", name: "English" }]);
 
 const renderWithStore = (serverStatus: ServerStatusResponse, serverProcess?: ServerProcessResponse) => {

@@ -112,7 +112,7 @@ export const LoginFormSections = ({
       const username = params.get("username");
       const password = params.get("password");
       const accessToken = params.get("accessToken");
-      let serverURL = params.get("server");
+      let serverURL = params.get("server") ?? params.get("homeserver_url"); // watcha+ lien d'Element
 
       if (username) {
         form.setValue("username", username);

@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 
 import { AdminUserMenu, ActiveMenuItemLink, ActiveResourceItem } from "./AdminLayout";
@@ -119,20 +118,11 @@ describe("AdminUserMenu", () => {
     localStorage.clear();
   });
 
-  it("renders donate above logout and navigates to the donate page", async () => {
-    const user = userEvent.setup();
-
+  it("watcha: offers no donation link next to logout", () => {
     render(<AdminUserMenu />);
 
-    const donateItem = screen.getByText("Donate");
-    const logoutButton = screen.getByRole("button", { name: "Logout" });
-
-    expect(donateItem.compareDocumentPosition(logoutButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-    await user.click(donateItem);
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(window.location.hash).toBe("#/donate");
+    screen.getByRole("button", { name: "Logout" });
+    expect(screen.queryByText("Donate")).toBeNull();
   });
 });
 

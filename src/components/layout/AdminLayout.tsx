@@ -3,7 +3,6 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import ManageHistoryIcon from "@mui/icons-material/ManageHistory";
 import ExtensionIcon from "@mui/icons-material/Extension";
-import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";
 import TranslateIcon from "@mui/icons-material/Translate";
 import { Box, Divider, ListItemIcon, ListItemText, MenuItem, Typography, useMediaQuery, useTheme } from "@mui/material";
@@ -127,26 +126,7 @@ const ProfileMenuItem = () => {
   );
 };
 
-const DonateMenuItem = () => {
-  const translate = useTranslate();
-  const userMenu = useUserMenu();
-  const onClose = userMenu?.onClose;
-
-  return (
-    <MenuItem
-      dense
-      onClick={() => {
-        onClose?.();
-        window.location.hash = "/donate";
-      }}
-    >
-      <ListItemIcon>
-        <VolunteerActivismIcon fontSize="small" />
-      </ListItemIcon>
-      <ListItemText>{translate("etkecc.donate.menu_label")}</ListItemText>
-    </MenuItem>
-  );
-};
+// watcha! DonateMenuItem (lien vers la page de dons etke.cc) retiré
 
 export const AdminUserMenu = () => {
   const [open, setOpen] = useState(false);
@@ -180,7 +160,6 @@ export const AdminUserMenu = () => {
       <Divider sx={{ my: 0.5 }} />
       <AdminClientConfigItems />
       <LocaleMenuItems />
-      <DonateMenuItem />
       <div onClickCapture={checkLoginType}>
         <Logout />
       </div>
