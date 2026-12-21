@@ -1,10 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#15191e" />
-    <meta name="description" content="Synapse-Admin" />
+    <meta
+      name="description"
+      content="Watcha"
+    />
     <!--
       manifest.json provides metadata used when your web app is installed on a
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
@@ -57,7 +60,7 @@
       .loader:before,
       .loader:after {
         position: absolute;
-        content: "";
+        content: '';
       }
 
       .loader:before {
@@ -88,23 +91,23 @@
 
       @-webkit-keyframes load2 {
         0% {
-          -webkit-transform: rotate(0deg);
-          transform: rotate(0deg);
+            -webkit-transform: rotate(0deg);
+            transform: rotate(0deg);
         }
         100% {
-          -webkit-transform: rotate(360deg);
-          transform: rotate(360deg);
+            -webkit-transform: rotate(360deg);
+            transform: rotate(360deg);
         }
       }
 
       @keyframes load2 {
         0% {
-          -webkit-transform: rotate(0deg);
-          transform: rotate(0deg);
+            -webkit-transform: rotate(0deg);
+            transform: rotate(0deg);
         }
         100% {
-          -webkit-transform: rotate(360deg);
-          transform: rotate(360deg);
+            -webkit-transform: rotate(360deg);
+            transform: rotate(360deg);
         }
       }
     </style>
@@ -118,33 +121,12 @@
     </div>
     <script type="module" src="/src/index.tsx"></script>
     <footer
-      style="
-        position: relative;
-        z-index: 2;
-        height: 2em;
-        margin-top: -2em;
-        line-height: 2em;
-        background-color: #eee;
-        border: 0.5px solid #ddd;
-      "
-    >
-      <a
-        id="copyright"
-        href="https://github.com/Awesome-Technologies/synapse-admin"
-        style="
-          margin-left: 1em;
-          color: #888;
-          font-family: Roboto, Helvetica, Arial, sans-serif;
-          font-weight: 100;
-          font-size: 0.8em;
-          text-decoration: none;
-        "
-      >
+      style="position: relative; z-index: 2; height: 2em; margin-top: -2em; line-height: 2em; background-color: #eee; border: 0.5px solid #ddd">
+      <a id="copyright" href="https://github.com/Awesome-Technologies/synapse-admin"
+        style="margin-left: 1em; color: #888; font-family: Roboto, Helvetica, Arial, sans-serif; font-weight: 100; font-size: 0.8em; text-decoration: none;">
         Synapse-Admin <b><span id="version"></span></b> by Awesome Technologies Innovationslabor GmbH
       </a>
     </footer>
   </body>
-  <script>
-    document.getElementById("version").textContent = __SYNAPSE_ADMIN_VERSION__;
-  </script>
+  <script>document.getElementById("version").textContent = __SYNAPSE_ADMIN_VERSION__</script>
 </html>

@@ -10,11 +10,20 @@ const WATCHA_DARK_SIDEBAR = "#0e1114";
 
 const sidebar = (background: string, color: string) => ({
   RaSidebar: {
+    styleOverrides: { root: { "& .RaSidebar-fixed, & .MuiPaper-root": { backgroundColor: background, color } } },
+  },
+  RaMenuItemLink: {
     styleOverrides: {
       root: {
-        "& .RaSidebar-fixed, & .MuiPaper-root": { backgroundColor: background, color },
-        "& .RaMenuItemLink-active": { color: WATCHA_ACCENT, borderLeft: `3px solid ${WATCHA_ACCENT}` },
-        "& .MuiListItemIcon-root, & .MuiMenuItem-root": { color: "inherit" },
+        color,
+        "& .RaMenuItemLink-icon": { color: "inherit" },
+        '&.RaMenuItemLink-active, &[aria-current="page"]': {
+          color: WATCHA_ACCENT,
+          fontWeight: 600,
+          backgroundColor: "rgba(0, 179, 179, 0.12)",
+          boxShadow: `inset 3px 0 0 ${WATCHA_ACCENT}`,
+        },
+        "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.06)" },
       },
     },
   },
