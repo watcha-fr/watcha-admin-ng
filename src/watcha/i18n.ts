@@ -3,6 +3,19 @@
 export const watchaMessages = {
   en: {
     resources: {
+      users: {
+        fields: {
+          show_deactivated: "Deactivated accounts",
+          filter_deactivated_false: "Hidden",
+          filter_deactivated_true: "Only them",
+          show_locked: "Locked accounts",
+          filter_locked_false: "Hidden",
+          filter_locked_true: "Shown",
+          show_guests: "Guests",
+          filter_guests_false: "Hidden",
+          filter_guests_true: "Shown",
+        },
+      },
       dashboard: { name: "Dashboard |||| Dashboard" },
       security: { name: "Blocked extensions |||| Blocked extensions" },
       account_history: { name: "Account history |||| Account history" },
@@ -108,6 +121,19 @@ export const watchaMessages = {
   },
   fr: {
     resources: {
+      users: {
+        fields: {
+          show_deactivated: "Comptes désactivés",
+          filter_deactivated_false: "Masqués",
+          filter_deactivated_true: "Seulement eux",
+          show_locked: "Comptes verrouillés",
+          filter_locked_false: "Masqués",
+          filter_locked_true: "Affichés",
+          show_guests: "Visiteurs",
+          filter_guests_false: "Masqués",
+          filter_guests_true: "Affichés",
+        },
+      },
       dashboard: { name: "Tableau de bord |||| Tableau de bord" },
       security: { name: "Extensions bloquées |||| Extensions bloquées" },
       account_history: { name: "Historique des comptes |||| Historique des comptes" },

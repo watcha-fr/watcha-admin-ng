@@ -54,6 +54,10 @@ export const userFilterDefaults = (): Record<string, unknown> => {
   return GetConfig().externalAuthProvider ? { guests: false } : {};
 };
 
+// watcha+ comme l'ancien admin-dev : comptes désactivés et verrouillés masqués à l'ouverture de la liste
+export const watchaUserFilterDefaults = (): Record<string, unknown> =>
+  isMAS() ? {} : { deactivated: false, locked: false };
+
 const UserListActions = () => {
   const { total } = useListContext();
   return (
@@ -138,6 +142,7 @@ const userFilters = () => {
     <ReverseSearchInput key="name" source="name" alwaysOn />,
     ...(mas ? [<MASStatusFilter key="status" source="status" />, <BooleanInput key="admin" source="admin" />] : []),
     <NullableBooleanInput
+      alwaysOn={!mas} // watcha+
       key="deactivated"
       label="resources.users.fields.show_deactivated"
       source="deactivated"
@@ -146,6 +151,7 @@ const userFilters = () => {
       trueLabel="resources.users.fields.filter_deactivated_true"
     />,
     <NullableBooleanInput
+      alwaysOn={!mas} // watcha+
       key="locked"
       label="resources.users.fields.show_locked"
       source="locked"
@@ -159,6 +165,7 @@ const userFilters = () => {
   if (!GetConfig().externalAuthProvider) {
     filters.push(
       <NullableBooleanInput
+        alwaysOn // watcha+
         key="guests"
         label="resources.users.fields.show_guests"
         source="guests"
@@ -238,7 +245,7 @@ export const UserList = (props: ListProps) => {
     <List
       {...props}
       filters={userFilters()}
-      filterDefaultValues={userFilterDefaults()}
+      filterDefaultValues={{ ...watchaUserFilterDefaults(), ...userFilterDefaults() }} // watcha!
       sort={{ field: "name", order: "ASC" }}
       actions={<UserListActions />}
       pagination={<UserPagination />}

@@ -14,7 +14,7 @@ vi.mock("../../utils/config", async importOriginal => ({
   GetConfig: () => getConfigMock(),
 }));
 
-import { userFilterDefaults } from "./List";
+import { userFilterDefaults, watchaUserFilterDefaults } from "./List"; // watcha!
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -49,3 +49,17 @@ describe("userFilterDefaults", () => {
     expect(userFilterDefaults()).toEqual({});
   });
 });
+
+// watcha+
+describe("watchaUserFilterDefaults", () => {
+  it("hides deactivated and locked accounts when the list opens", () => {
+    isMASMock.mockReturnValue(false);
+    expect(watchaUserFilterDefaults()).toEqual({ deactivated: false, locked: false });
+  });
+
+  it("leaves MAS deployments alone", () => {
+    isMASMock.mockReturnValue(true);
+    expect(watchaUserFilterDefaults()).toEqual({});
+  });
+});
+// +watcha
