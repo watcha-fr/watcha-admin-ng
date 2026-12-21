@@ -173,17 +173,16 @@ export default defineConfig(({ mode }) => ({
       apply: "build",
       generateBundle() {
         const base = {
-          name: "Ketesa",
-          short_name: "Ketesa",
+          name: "Watcha", // watcha! (était Ketesa)
+          short_name: "Watcha",
           version,
-          description: "Ketesa is an admin UI for Matrix servers, formerly Synapse Admin.",
+          description: "Console d'administration Watcha",
           lang: "en",
           dir: "auto",
           categories: ["productivity", "utilities"],
           orientation: "landscape",
           icons: [
-            { src: "favicon.ico", sizes: "32x32", type: "image/x-icon" },
-            { src: "images/logo.webp", sizes: "512x512", type: "image/webp", purpose: "any maskable" },
+            { src: "images/watcha-logo.svg", sizes: "any", type: "image/svg+xml" }, // watcha!
           ],
           start_url: ".",
           scope: ".",
@@ -198,7 +197,7 @@ export default defineConfig(({ mode }) => ({
         this.emitFile({
           type: "asset",
           fileName: "manifest-dark.json",
-          source: JSON.stringify({ ...base, theme_color: "#0C1318", background_color: "#0C1318" }),
+          source: JSON.stringify({ ...base, theme_color: "#15191e", background_color: "#15191e" }),
         });
       },
     },

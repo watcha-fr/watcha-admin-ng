@@ -1,3 +1,4 @@
+// watcha! accents turquoise Watcha dans ce fichier (étaient orange #F49300 et bleu #1858D5 de Ketesa)
 import InboxIcon from "@mui/icons-material/Inbox";
 import { Box, Typography, keyframes } from "@mui/material";
 import { ReactNode } from "react";
@@ -27,8 +28,8 @@ const shimmer = keyframes`
 `;
 
 const pulseGlow = keyframes`
-  0%, 100% { box-shadow: 0 0 12px rgba(244,147,0,0.25), 0 0 0 0 rgba(244,147,0,0); }
-  50% { box-shadow: 0 0 20px rgba(244,147,0,0.35), 0 0 40px rgba(244,147,0,0.12); }
+  0%, 100% { box-shadow: 0 0 12px rgba(0, 179, 179,0.25), 0 0 0 0 rgba(0, 179, 179,0); }
+  50% { box-shadow: 0 0 20px rgba(0, 179, 179,0.35), 0 0 40px rgba(0, 179, 179,0.12); }
 `;
 
 const EmptyState = ({ resource: resourceProp, actions }: { resource?: string; actions?: ReactNode }) => {
@@ -61,8 +62,8 @@ const EmptyState = ({ resource: resourceProp, actions }: { resource?: string; ac
             borderRadius: "50%",
             background:
               theme.palette.mode === "dark"
-                ? "radial-gradient(circle, rgba(244,147,0,0.12) 0%, transparent 70%)"
-                : "radial-gradient(circle, rgba(24,88,213,0.10) 0%, transparent 70%)",
+                ? "radial-gradient(circle, rgba(0, 179, 179,0.12) 0%, transparent 70%)"
+                : "radial-gradient(circle, rgba(0, 122, 122,0.10) 0%, transparent 70%)",
             animation: `${glow} 4s ease-in-out infinite`,
             pointerEvents: "none",
           })}
@@ -79,16 +80,17 @@ const EmptyState = ({ resource: resourceProp, actions }: { resource?: string; ac
             position: "relative",
             background:
               theme.palette.mode === "dark"
-                ? "radial-gradient(circle at 40% 35%, rgba(244,147,0,0.18) 0%, rgba(244,147,0,0.05) 60%, transparent 100%)"
-                : "radial-gradient(circle at 40% 35%, rgba(24,88,213,0.12) 0%, rgba(24,88,213,0.03) 60%, transparent 100%)",
-            border: theme.palette.mode === "dark" ? "1px solid rgba(244,147,0,0.12)" : "1px solid rgba(24,88,213,0.08)",
+                ? "radial-gradient(circle at 40% 35%, rgba(0, 179, 179,0.18) 0%, rgba(0, 179, 179,0.05) 60%, transparent 100%)"
+                : "radial-gradient(circle at 40% 35%, rgba(0, 122, 122,0.12) 0%, rgba(0, 122, 122,0.03) 60%, transparent 100%)",
+            border:
+              theme.palette.mode === "dark" ? "1px solid rgba(0, 179, 179,0.12)" : "1px solid rgba(0, 122, 122,0.08)",
             animation: `${float} 5s ease-in-out infinite`,
           })}
         >
           <InboxIcon
             sx={theme => ({
               fontSize: 64,
-              color: theme.palette.mode === "dark" ? "rgba(244,147,0,0.5)" : "rgba(24,88,213,0.4)",
+              color: theme.palette.mode === "dark" ? "rgba(0, 179, 179,0.5)" : "rgba(0, 122, 122,0.4)",
             })}
           />
         </Box>

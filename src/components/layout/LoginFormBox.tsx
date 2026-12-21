@@ -1,3 +1,4 @@
+// watcha! accents turquoise Watcha dans ce fichier (étaient orange #F49300 et bleu #1858D5 de Ketesa)
 import { Box, BoxProps, keyframes } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -37,7 +38,7 @@ const LoginFormBox = styled(Box, {
   const isDark = theme.palette.mode === "dark";
   const hasCustomBg = backgroundUrl !== "";
 
-  const baseBg = isDark ? "#0C1318" : "#F0F2F5";
+  const baseBg = isDark ? "#15191e" : "#F0F2F5";
 
   return {
     display: "flex",
@@ -62,13 +63,13 @@ const LoginFormBox = styled(Box, {
         zIndex: 0,
         background: [
           // Large primary orb (top-left)
-          `radial-gradient(circle 320px at 15% 25%, ${isDark ? "rgba(244,147,0,0.15)" : "rgba(24,88,213,0.12)"} 0%, transparent 70%)`,
+          `radial-gradient(circle 320px at 15% 25%, ${isDark ? "rgba(0, 179, 179,0.15)" : "rgba(0, 122, 122,0.12)"} 0%, transparent 70%)`,
           // Medium accent orb (bottom-right)
-          `radial-gradient(circle 250px at 80% 75%, ${isDark ? "rgba(244,147,0,0.10)" : "rgba(244,147,0,0.08)"} 0%, transparent 70%)`,
+          `radial-gradient(circle 250px at 80% 75%, ${isDark ? "rgba(0, 179, 179,0.10)" : "rgba(0, 179, 179,0.08)"} 0%, transparent 70%)`,
           // Small secondary orb (top-right)
-          `radial-gradient(circle 200px at 75% 20%, ${isDark ? "rgba(244,147,0,0.08)" : "rgba(24,88,213,0.06)"} 0%, transparent 70%)`,
+          `radial-gradient(circle 200px at 75% 20%, ${isDark ? "rgba(0, 179, 179,0.08)" : "rgba(0, 122, 122,0.06)"} 0%, transparent 70%)`,
           // Subtle warm orb (bottom-left)
-          `radial-gradient(circle 280px at 25% 80%, ${isDark ? "rgba(244,147,0,0.06)" : "rgba(24,88,213,0.05)"} 0%, transparent 70%)`,
+          `radial-gradient(circle 280px at 25% 80%, ${isDark ? "rgba(0, 179, 179,0.06)" : "rgba(0, 122, 122,0.05)"} 0%, transparent 70%)`,
         ].join(", "),
         animation: `${float1} 20s ease-in-out infinite`,
       },
@@ -79,9 +80,9 @@ const LoginFormBox = styled(Box, {
         zIndex: 0,
         background: [
           // Drifting orange orb (center-left)
-          `radial-gradient(circle 220px at 35% 55%, ${isDark ? "rgba(244,147,0,0.10)" : "rgba(24,88,213,0.08)"} 0%, transparent 70%)`,
+          `radial-gradient(circle 220px at 35% 55%, ${isDark ? "rgba(0, 179, 179,0.10)" : "rgba(0, 122, 122,0.08)"} 0%, transparent 70%)`,
           // Drifting orange orb (center-right)
-          `radial-gradient(circle 180px at 65% 45%, ${isDark ? "rgba(244,147,0,0.08)" : "rgba(244,147,0,0.06)"} 0%, transparent 70%)`,
+          `radial-gradient(circle 180px at 65% 45%, ${isDark ? "rgba(0, 179, 179,0.08)" : "rgba(0, 179, 179,0.06)"} 0%, transparent 70%)`,
           // Small accent (bottom-center)
           `radial-gradient(circle 150px at 50% 85%, ${isDark ? "rgba(255,192,96,0.06)" : "rgba(217,119,6,0.04)"} 0%, transparent 70%)`,
         ].join(", "),
@@ -102,7 +103,7 @@ const LoginFormBox = styled(Box, {
       height: "400px",
       top: "-5%",
       right: "-5%",
-      background: isDark ? "rgba(244,147,0,0.12)" : "rgba(24,88,213,0.10)",
+      background: isDark ? "rgba(0, 179, 179,0.12)" : "rgba(0, 122, 122,0.10)",
       animation: `${float3} 22s ease-in-out infinite`,
     },
     [`& .login-orb-2`]: {
@@ -110,7 +111,7 @@ const LoginFormBox = styled(Box, {
       height: "300px",
       bottom: "10%",
       left: "-3%",
-      background: isDark ? "rgba(244,147,0,0.10)" : "rgba(244,147,0,0.07)",
+      background: isDark ? "rgba(0, 179, 179,0.10)" : "rgba(0, 179, 179,0.07)",
       animation: `${float1} 18s ease-in-out infinite reverse`,
     },
     [`& .login-orb-3`]: {
@@ -118,7 +119,7 @@ const LoginFormBox = styled(Box, {
       height: "250px",
       top: "40%",
       right: "20%",
-      background: isDark ? "rgba(244,147,0,0.06)" : "rgba(24,88,213,0.05)",
+      background: isDark ? "rgba(0, 179, 179,0.06)" : "rgba(0, 122, 122,0.05)",
       animation: `${float2} 30s ease-in-out infinite`,
     },
 
@@ -131,9 +132,9 @@ const LoginFormBox = styled(Box, {
       backdropFilter: "blur(16px)",
       backgroundColor: isDark ? "rgba(21, 28, 36, 0.75)" : "rgba(255, 255, 255, 0.80)",
       boxShadow: isDark
-        ? "0 0 30px rgba(244, 147, 0, 0.1), 0 8px 32px rgba(0, 0, 0, 0.3)"
+        ? "0 0 30px rgba(0, 179, 179, 0.1), 0 8px 32px rgba(0, 0, 0, 0.3)"
         : "0 8px 32px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04)",
-      border: isDark ? "1px solid rgba(244, 147, 0, 0.18)" : "1px solid rgba(229, 231, 235, 0.8)",
+      border: isDark ? "1px solid rgba(0, 179, 179, 0.18)" : "1px solid rgba(229, 231, 235, 0.8)",
     },
     [`@media (max-width: 600px)`]: {
       [`& .card`]: {

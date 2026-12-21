@@ -23,6 +23,6 @@ describe("App", () => {
   it("renders", async () => {
     render(<App i18nProvider={i18nProvider} />);
 
-    await screen.findAllByText("Welcome to Ketesa");
+    await screen.findAllByText("Welcome to Watcha"); // watcha!
   });
 });

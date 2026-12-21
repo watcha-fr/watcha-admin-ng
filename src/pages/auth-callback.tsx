@@ -51,10 +51,10 @@ export const runAuthCallback = async (provider: AuthProviderLike): Promise<{ red
 
 const ensureBaseTitle = () => {
   if (!document.head.dataset.baseTitle) {
-    document.head.dataset.baseTitle = "Ketesa";
+    document.head.dataset.baseTitle = "Watcha"; // watcha! (était Ketesa)
   }
   if (!document.title) {
-    document.title = "Ketesa";
+    document.title = "Watcha"; // watcha!
   }
 };
 

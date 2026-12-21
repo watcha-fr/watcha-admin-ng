@@ -32,7 +32,7 @@ vi.mock("../providers/data/synapse", async importOriginal => {
 });
 
 const i18nProvider = polyglotI18nProvider(() => englishMessages, "en", [{ locale: "en", name: "English" }]);
-const welcomeText = englishMessages.ketesa.auth.welcome.replace("%{name}", "Ketesa");
+const welcomeText = englishMessages.ketesa.auth.welcome.replace("%{name}", "Watcha"); // watcha! nom par défaut (était Ketesa)
 const auth = englishMessages.ketesa.auth;
 const signIn = englishMessages.ra.auth.sign_in;
 

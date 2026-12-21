@@ -24,9 +24,9 @@ export interface DisableFeatures {
 }
 
 let instanceConfig: InstanceConfig = {
-  name: "",
-  logo_url: "",
-  favicon_url: "",
+  name: "Watcha", // watcha! nom, logo et favicon Watcha (étaient vides)
+  logo_url: "./images/watcha-logo.svg",
+  favicon_url: "./images/watcha-logo.svg",
   background_url: "",
   disabled: { attributions: true }, // watcha! pas de pied de page ni de don etke.cc (était {})
 };
@@ -75,9 +75,9 @@ export const GetInstanceConfig = () => instanceConfig;
 
 export const ClearInstanceConfig = () => {
   instanceConfig = {
-    name: "",
-    logo_url: "",
-    favicon_url: "",
+    name: "Watcha", // watcha! nom, logo et favicon Watcha (étaient vides)
+    logo_url: "./images/watcha-logo.svg",
+    favicon_url: "./images/watcha-logo.svg",
     background_url: "",
     disabled: { attributions: true }, // watcha! (était {})
   };

@@ -37,7 +37,7 @@ import {
 import authProvider from "./providers/auth";
 import dataProvider from "./providers/data";
 import { isMAS } from "./providers/data/mas";
-import { lightTheme, darkTheme } from "./assets/theme";
+import { watchaLightTheme as lightTheme, watchaDarkTheme as darkTheme } from "./watcha/theme"; // watcha!
 import { AdminLayout } from "./components/layout";
 import { watchaResources } from "./watcha/resources"; // watcha+
 

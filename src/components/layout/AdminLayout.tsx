@@ -43,6 +43,7 @@ import { EtkeAttribution } from "../etke.cc/EtkeAttribution";
 import { ClearInstanceConfig, useInstanceConfig } from "../etke.cc/InstanceConfig";
 import { ServerNotificationsBadge } from "../etke.cc/ServerNotificationsBadge";
 import { EtkeStatusPoller, ServerStatusStyledBadge } from "../etke.cc/ServerStatusBadge";
+import { watchaSidebarColor } from "../../watcha/theme"; // watcha+
 import { BillingStatusBadge, BillingStatusPoller } from "../etke.cc/BillingStatusBadge";
 import { isMAS } from "../../providers/data/mas";
 import { useAppContext } from "../../Context";
@@ -450,10 +451,10 @@ export const AdminLayout = ({ children }) => {
           },
           ["& .RaLayout-contentWithSidebar > .MuiDrawer-root"]: {
             "& .MuiPaper-root": {
-              backgroundColor: (theme.palette.mode === "dark" ? "#080D12" : "#334258") + " !important",
+              backgroundColor: watchaSidebarColor(theme) + " !important", // watcha! (était #080D12 / #334258)
             },
             "& .RaSidebar-fixed": {
-              backgroundColor: theme.palette.mode === "dark" ? "#080D12" : "#334258",
+              backgroundColor: watchaSidebarColor(theme), // watcha!
             },
           },
         })}
