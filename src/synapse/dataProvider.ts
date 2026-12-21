@@ -710,7 +710,7 @@ const dataProvider = {
       deactivated,
       locked,
       valid,
-      order_by: field,
+      order_by: field === "creation_ts_ms" ? "creation_ts" : field, // watcha! Synapse refuse creation_ts_ms (400)
       dir: getSearchOrder(order),
     };
 
