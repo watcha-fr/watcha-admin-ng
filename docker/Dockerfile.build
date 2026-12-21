@@ -32,6 +32,9 @@ LABEL org.opencontainers.image.title="Ketesa" \
 ENV SERVER_FALLBACK_PAGE=/var/public/index.html
 ENV SERVER_PORT=8080
 ENV SERVER_HEALTH=true
+# watcha+ index.html et config.json jamais en cache, sinon l'ancienne version reste 24 h après un deploy
+ENV SERVER_CONFIG_FILE=/etc/sws.toml
+COPY docker/sws.toml /etc/sws.toml
 
 HEALTHCHECK --interval=30s --timeout=10s CMD wget --no-verbose --tries=1 --spider http://localhost:8080/health || exit 1
 

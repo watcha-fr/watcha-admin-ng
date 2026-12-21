@@ -1,0 +1,8 @@
+[general]
+
+[advanced]
+
+[[advanced.headers]]
+source = "{/,/index.html,/config.json,/**/*.html}"
+[advanced.headers.headers]
+Cache-Control = "no-cache"
