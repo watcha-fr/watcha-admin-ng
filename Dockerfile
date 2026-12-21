@@ -28,3 +28,6 @@ COPY --from=builder /src/dist /app
 
 RUN rm -rf /usr/share/nginx/html \
  && ln -s /app /usr/share/nginx/html
+
+# watcha+ index.html jamais en cache, sinon le navigateur garde l'ancienne console après un deploy
+COPY docker/nginx-watcha.conf /etc/nginx/conf.d/default.conf

@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react"; // watcha!
 
-import LockIcon from "@mui/icons-material/Lock";
 import { Avatar, Box, Button, Card, CardActions, CircularProgress, MenuItem, Select, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import {
@@ -35,10 +34,7 @@ const FormBox = styled(Box)(({ theme }) => ({
   minHeight: "calc(100vh - 1rem)",
   alignItems: "center",
   justifyContent: "flex-start",
-  background: "url(./images/floating-cogs.svg)",
-  backgroundColor: "#f9f9f9",
-  backgroundRepeat: "no-repeat",
-  backgroundSize: "cover",
+  backgroundColor: theme.palette.background.default, // watcha! (était les engrenages sur #f9f9f9)
 
   [`& .card`]: {
     width: "30rem",
@@ -51,7 +47,9 @@ const FormBox = styled(Box)(({ theme }) => ({
     justifyContent: "center",
   },
   [`& .icon`]: {
-    backgroundColor: theme.palette.grey[500],
+    width: 72, // watcha! logo Watcha (était un cadenas sur fond gris)
+    height: 72,
+    backgroundColor: "transparent",
   },
   [`& .hint`]: {
     marginTop: "1em",
@@ -95,7 +93,11 @@ const LoginPage = () => {
   const [locale, setLocale] = useLocaleState();
   const locales = useLocales();
   const translate = useTranslate();
-  const base_url = allowSingleBaseUrl ? restrictBaseUrl : storage.getItem("base_url");
+  // watcha+ le lien « Administration » d'Element passe le serveur en ?homeserver_url= (ou ?server=)
+  const params = new URLSearchParams(window.location.search);
+  const imposedBaseUrl = allowSingleBaseUrl ? null : (params.get("homeserver_url") ?? params.get("server"));
+  // +watcha
+  const base_url = allowSingleBaseUrl ? restrictBaseUrl : (imposedBaseUrl ?? storage.getItem("base_url")); // watcha!
   const [ssoBaseUrl, setSSOBaseUrl] = useState("");
 
   useEffect(() => {
@@ -163,6 +165,16 @@ const LoginPage = () => {
     )}`;
     window.location.href = ssoFullUrl;
   };
+
+  // watcha+ arrivé d'Element avec un serveur imposé : on part au SSO sans clic, sauf ?no_auto_redirect=1
+  const autoSSODone = useRef(false);
+  useEffect(() => {
+    if (autoSSODone.current || !imposedBaseUrl || ssoBaseUrl === "" || ssoBaseUrl !== imposedBaseUrl) return;
+    if (params.get("no_auto_redirect") === "1" || /[?&]loginToken=/.test(window.location.href)) return;
+    autoSSODone.current = true;
+    handleSSO();
+  });
+  // +watcha
 
   const UserData = ({ formData }) => {
     const form = useFormContext();
@@ -266,9 +278,7 @@ const LoginPage = () => {
             {loading ? (
               <CircularProgress size={25} thickness={2} />
             ) : (
-              <Avatar className="icon">
-                <LockIcon />
-              </Avatar>
+              <Avatar className="icon" src="./images/watcha-logo.svg" alt="Watcha" variant="square" />
             )}
           </Box>
           <Box className="hint">{translate("synapseadmin.auth.welcome")}</Box>

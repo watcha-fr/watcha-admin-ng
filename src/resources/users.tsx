@@ -55,6 +55,7 @@ import { ServerNoticeBulkButton, ServerNoticeButton } from "../components/Server
 import { DATE_FORMAT } from "../components/date";
 import { DeviceRemoveButton } from "../components/devices";
 import { MediaIDField, ProtectMediaButton, QuarantineMediaButton } from "../components/media";
+import { WatchaUserCreate } from "../watcha/UserCreate"; // watcha+
 
 const choices_medium = [
   { id: "email", name: "resources.users.email" },
@@ -200,9 +201,12 @@ export const UserEdit = (props: EditProps) => {
           <PasswordInput source="password" autoComplete="new-password" helperText="resources.users.helper.password" />
           <SelectInput source="user_type" choices={choices_type} translateChoice={false} resettable />
           <BooleanInput source="admin" />
-          <BooleanInput source="locked" />
-          <BooleanInput source="deactivated" helperText="resources.users.helper.deactivate" />
-          <BooleanInput source="erased" disabled />
+          {/* watcha! un seul interrupteur « Désactivé » sur locked ; désactivation et effacement par « Supprimer » */}
+          <BooleanInput
+            source="locked"
+            label="watcha.users.fields.disabled"
+            helperText="watcha.users.helper.disabled"
+          />
           <DateField source="creation_ts_ms" showTime options={DATE_FORMAT} />
           <TextField source="consent_version" />
         </FormTab>
@@ -295,10 +299,7 @@ export const UserEdit = (props: EditProps) => {
 
         <FormTab label={translate("resources.rooms.name", { smart_count: 2 })} icon={<ViewListIcon />} path="rooms">
           <ReferenceManyField reference="joined_rooms" target="user_id" label={false}>
-            <DataTable
-              rowClick={id => createPath({ resource: "rooms", id, type: "show" })}
-              bulkActionButtons={false}
-            >
+            <DataTable rowClick={id => createPath({ resource: "rooms", id, type: "show" })} bulkActionButtons={false}>
               <DataTable.Col source="id" label="resources.rooms.fields.room_id" />
               <DataTable.Col label="resources.rooms.fields.name">
                 <ReferenceField source="id" reference="rooms" link={false}>
@@ -337,7 +338,7 @@ const resource = {
   icon: UserIcon,
   list: UserList,
   edit: UserEdit,
-  create: UserCreate,
+  create: WatchaUserCreate, // watcha! (était UserCreate)
   recordRepresentation: (record: { displayname?: string; id: string }) => record.displayname || record.id,
 } satisfies ResourceProps;
 

@@ -1,14 +1,8 @@
 import queryString from "query-string";
-import {
-  DataProvider,
-  DeleteParams,
-  Identifier,
-  PaginationPayload,
-  RaRecord,
-  SortPayload,
-} from "react-admin";
+import { DataProvider, DeleteParams, Identifier, PaginationPayload, RaRecord, SortPayload } from "react-admin";
 
 import { buildUrl, fetchJsonFromAbsoluteUrl, requireStoredBaseUrl, requireStoredHomeServer } from "./synapse";
+import { dropUnchangedUserFields, withWatchaUsers } from "../watcha/users"; // watcha+
 
 interface Room {
   room_id: string;
@@ -260,7 +254,8 @@ export const mxcUrlToHttp = (mxcUrl: string): string | null => {
 
 // Resource config groups keep the large provider split by domain while preserving one external API.
 const userResourceConfigs = {
-  users: {
+  // watcha! création par le hub, réponse {user_id} (était un objet simple)
+  users: withWatchaUsers({
     path: "/_synapse/admin/v2/users",
     map: (user: User) => ({
       ...user,
@@ -283,7 +278,7 @@ const userResourceConfigs = {
       body: { erase: true },
       method: "POST",
     }),
-  },
+  }), // +watcha
   devices: {
     map: (device: Device) => ({
       ...device,
@@ -634,7 +629,9 @@ export const buildReferenceUrl = (resourceName: string, id: Identifier, query?: 
 /** Fetch a single collection-backed record and normalize it through the resource mapper. */
 export const fetchResourceRecord = async (resourceName: string, id: Identifier) => {
   const config = getCollectionResource(resourceName);
-  const { json } = await fetchJsonFromAbsoluteUrl(buildUrl(requireStoredBaseUrl(), `${config.path}/${encodeURIComponent(id)}`));
+  const { json } = await fetchJsonFromAbsoluteUrl(
+    buildUrl(requireStoredBaseUrl(), `${config.path}/${encodeURIComponent(id)}`)
+  );
   return config.map(json);
 };
 
@@ -760,6 +757,7 @@ const dataProvider = {
   },
 
   update: async (resource, params) => {
+    if (resource === "users") dropUnchangedUserFields(params); // watcha+ le PUT n'envoie que ce qui change
     const config = getCollectionResource(resource);
     const { json } = await fetchJsonFromAbsoluteUrl(
       buildUrl(requireStoredBaseUrl(), `${config.path}/${encodeURIComponent(params.id)}`),

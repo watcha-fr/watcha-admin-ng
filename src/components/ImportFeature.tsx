@@ -16,6 +16,7 @@ import { DataProvider, useTranslate } from "ra-core";
 import { useDataProvider, useNotify, RaRecord, Title } from "react-admin";
 
 import { generateRandomMxId, generateRandomPassword } from "../synapse/synapse";
+import { forIdentityProvider } from "../watcha/users"; // watcha+
 
 const expectedFields = ["id", "displayname"].sort();
 
@@ -176,6 +177,15 @@ export const doUserImport = async (
     setProgress({ done: entriesDone, limit: entriesCount });
     for (const entry of data) {
       const userRecord = { ...entry };
+      // watcha+ mode « keycloak » : rien à chercher côté Synapse, le hub fabrique l'identifiant
+      if (useridMode === "keycloak") {
+        if (!dryRun) await dataProvider.create("users", { data: forIdentityProvider(userRecord) });
+        succeededRecords.push(userRecord);
+        entriesDone++;
+        setProgress({ done: entriesDone, limit: data.length });
+        continue;
+      }
+      // +watcha
       if (useridMode === "ignore" || userRecord.id === undefined) {
         userRecord.id = generateRandomMxId();
       }
@@ -306,15 +316,11 @@ const FilePicker = () => {
       return;
     }
 
-    const results = await doUserImport(
-      dataProvider,
-      values,
-      conflictMode,
-      passwordMode,
-      useridMode,
-      dryRun,
-      { setProgress, setError, translate }
-    );
+    const results = await doUserImport(dataProvider, values, conflictMode, passwordMode, useridMode, dryRun, {
+      setProgress,
+      setError,
+      translate,
+    });
     setImportResults(results);
     // offer CSV download of skipped or errored records
     // (so that the user doesn't have to filter out successful
@@ -394,6 +400,7 @@ const FilePicker = () => {
               <NativeSelect onChange={onUseridModeChanged} value={useridMode} disabled={progress !== null}>
                 <TranslatableOption value="ignore" text="import_users.cards.ids.mode.ignore" />
                 <TranslatableOption value="update" text="import_users.cards.ids.mode.update" />
+                <TranslatableOption value="keycloak" text="watcha.import.mode_keycloak" /> {/* watcha+ */}
               </NativeSelect>
             </div>
           ) : (

@@ -23,6 +23,9 @@ import userMediaStats from "./resources/user_media_statistics";
 import users from "./resources/users";
 import authProvider from "./synapse/authProvider";
 import dataProvider from "./synapse/dataProvider";
+import { watchaMessages } from "./watcha/i18n"; // watcha+
+import { watchaResources } from "./watcha/resources"; // watcha+
+import { watchaDarkTheme, watchaLightTheme } from "./watcha/theme"; // watcha+
 
 // TODO: Can we use lazy loading together with browser locale?
 const messages = {
@@ -44,7 +47,8 @@ const availableLocales = [
   { locale: "zh", name: "简体中文" },
 ];
 const i18nProvider = polyglotI18nProvider(
-  locale => (messages[locale] ? merge({}, messages.en, messages[locale]) : messages.en),
+  // watcha! textes Watcha fusionnés par-dessus (en pour les langues sans traduction Watcha)
+  locale => merge({}, messages.en, watchaMessages.en, messages[locale] ?? {}, watchaMessages[locale] ?? {}),
   resolveBrowserLocale(),
   availableLocales
 );
@@ -61,6 +65,9 @@ const App = () => (
     dataProvider={dataProvider}
     i18nProvider={i18nProvider}
     queryClient={queryClient}
+    title="Watcha" // watcha+
+    theme={watchaLightTheme} // watcha+
+    darkTheme={watchaDarkTheme} // watcha+
   >
     <CustomRoutes>
       <Route
@@ -74,6 +81,10 @@ const App = () => (
     </CustomRoutes>
     <Resource {...users} />
     <Resource {...rooms} />
+    {/* watcha+ */}
+    {watchaResources.map(r => (
+      <Resource key={r.name} {...r} />
+    ))}
     <Resource {...userMediaStats} />
     <Resource {...reports} />
     <Resource {...roomDirectory} />
