@@ -49,6 +49,12 @@ export const watchaDarkTheme: RaThemeOptions = merge({}, defaultDarkTheme, {
   },
   components: {
     ...sidebar(WATCHA_DARK_SIDEBAR, "#e8ecef"),
+    MuiCssBaseline: {
+      styleOverrides: {
+        "body > footer": { backgroundColor: `${WATCHA_DARK_PAPER} !important`, borderColor: "#2a3239 !important" },
+        "body > footer a": { color: "#9aa4ae !important" },
+      },
+    },
     RaAppBar: { styleOverrides: { root: { "& .MuiToolbar-root": { backgroundColor: WATCHA_DARK_PAPER } } } },
   },
 });
