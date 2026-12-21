@@ -18,13 +18,14 @@ export const WatchaPage = ({
   children?: ReactNode;
 }) => {
   const translate = useTranslate();
-  useDocTitle(translate(title));
+  const label = translate(title, { smart_count: 1 });
+  useDocTitle(label);
 
   return (
     <Box sx={{ p: { xs: 1, sm: 2 }, maxWidth: 1400 }}>
-      <Title title={translate(title)} />
+      <Title title={label} />
       <Typography variant="h5" sx={{ mb: 2 }}>
-        {translate(title)}
+        {label}
       </Typography>
       {state === "loading" && <CircularProgress size={28} />}
       {state === "missing" && (

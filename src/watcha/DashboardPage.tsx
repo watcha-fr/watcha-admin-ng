@@ -1,4 +1,4 @@
-import { Card, CardContent, Grid, MenuItem, TextField, Typography } from "@mui/material";
+import { Card, CardContent, Grid, MenuItem, TextField } from "@mui/material";
 import { useState } from "react";
 import { useTranslate } from "react-admin";
 
@@ -63,10 +63,7 @@ export const DashboardPage = () => {
         {PANELS.map(panel => (
           <Grid key={panel.key} size={{ xs: 12, lg: 6 }}>
             <Card variant="outlined">
-              <CardContent>
-                <Typography variant="subtitle1" sx={{ mb: 1 }}>
-                  {translate(`watcha.dashboard.panels.${panel.key}`)}
-                </Typography>
+              <CardContent sx={{ p: 1, "&:last-child": { pb: 1 } }}>
                 <iframe
                   title={translate(`watcha.dashboard.panels.${panel.key}`)}
                   src={panelUrl(baseUrl, panel.id, range)}

@@ -23,7 +23,7 @@ const PATH = "/_synapse/admin/v1/watcha_user_audit_log";
 
 export interface AuditEntry {
   id?: string | number;
-  timestamp: number;
+  timestamp: number | string;
   user_id: string;
   display_name?: string;
   avatar_url?: string;
@@ -51,11 +51,15 @@ export const entriesOf = (json: unknown): AuditEntry[] => {
   return [];
 };
 
+// The servlet sends ISO strings; milliseconds are accepted too.
+export const timeOf = (entry: AuditEntry) =>
+  typeof entry.timestamp === "number" ? entry.timestamp : Date.parse(entry.timestamp) || 0;
+
 export const latestPerUser = (entries: AuditEntry[]) => {
   const latest = new Map<string, AuditEntry>();
   for (const entry of entries) {
     const known = latest.get(entry.user_id);
-    if (!known || entry.timestamp > known.timestamp) latest.set(entry.user_id, entry);
+    if (!known || timeOf(entry) > timeOf(known)) latest.set(entry.user_id, entry);
   }
   return [...latest.values()];
 };
@@ -100,7 +104,7 @@ export const AccountHistoryPage = () => {
         e =>
           !needle || [e.user_id, e.display_name, emailOfEntry(e)].some(value => value?.toLowerCase().includes(needle))
       )
-      .sort((a, b) => (ascending ? a.timestamp - b.timestamp : b.timestamp - a.timestamp));
+      .sort((a, b) => (ascending ? timeOf(a) - timeOf(b) : timeOf(b) - timeOf(a)));
   }, [data, search, action, ascending]);
 
   useEffect(() => setPage(0), [search, action]);
@@ -169,7 +173,7 @@ export const AccountHistoryPage = () => {
                     sx={colors ? { bgcolor: colors.bg, color: colors.fg } : undefined}
                   />
                 </TableCell>
-                <TableCell>{new Date(entry.timestamp).toLocaleString()}</TableCell>
+                <TableCell>{new Date(timeOf(entry)).toLocaleString()}</TableCell>
               </TableRow>
             );
           })}

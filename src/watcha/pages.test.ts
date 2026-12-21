@@ -44,6 +44,15 @@ describe("watcha account history", () => {
     expect(rows).toHaveLength(2);
     expect(rows.find(r => r.user_id === "@a:x")?.action).toBe("DEACTIVATE");
   });
+
+  it("compares the ISO dates the servlet sends", () => {
+    const rows = latestPerUser([
+      { user_id: "@a:x", timestamp: "2026-07-29T12:09:25+00:00", action: "DEACTIVATE" },
+      { user_id: "@a:x", timestamp: "2026-09-23T12:12:41+00:00", action: "REACTIVATE" },
+      { user_id: "@a:x", timestamp: "2026-07-03T09:46:23+00:00", action: "CREATE" },
+    ]);
+    expect(rows[0].action).toBe("REACTIVATE");
+  });
 });
 
 describe("watcha dashboard", () => {
