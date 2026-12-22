@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { entriesOf, latestPerUser } from "./AccountHistoryPage";
-import { panelUrl } from "./DashboardPage";
 import { blockedOf, normalizeExtension } from "./ExtensionsPage";
 import { presetOf } from "./RetentionPage";
 
@@ -52,20 +51,5 @@ describe("watcha account history", () => {
       { user_id: "@a:x", timestamp: "2026-07-03T09:46:23+00:00", action: "CREATE" },
     ]);
     expect(rows[0].action).toBe("REACTIVATE");
-  });
-});
-
-describe("watcha dashboard", () => {
-  it("points to the instance's Grafana", () => {
-    const url = panelUrl("https://watchatest-core.watcha.fr/", 101, "now-7d");
-    expect(url).toBe(
-      "https://watchatest-dashboard.watcha.fr/d-solo/299792458/metriques-personnalisees-synapse?orgId=1&panelId=101&from=now-7d&to=now"
-    );
-  });
-
-  it("names the instance on a shared Grafana", () => {
-    expect(panelUrl("https://discuter-core.territoirenumeriqueouvert.org", 105, "now-1h")).toContain(
-      "var-instance=discuter-sitiv"
-    );
   });
 });

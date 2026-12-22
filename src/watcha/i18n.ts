@@ -5,8 +5,6 @@ export const watchaMessages = {
     synapseadmin: { auth: { welcome: "Watcha administration console" } },
     resources: {
       dashboard: { name: "Dashboard |||| Dashboard" },
-      dashboard_kiosk: { name: "Dashboard (whole Grafana) |||| Dashboard (whole Grafana)" },
-      dashboard_charts: { name: "Dashboard (built-in charts) |||| Dashboard (built-in charts)" },
       security: { name: "Blocked extensions |||| Blocked extensions" },
       account_history: { name: "Account history |||| Account history" },
       message_retention: { name: "Message depth |||| Message depth" },
@@ -62,7 +60,7 @@ export const watchaMessages = {
       save_error: "Saving failed.",
       saved: "Saved.",
       dashboard: {
-        title: "Grafana dashboard",
+        title: "Dashboard",
         range: "Period",
         ranges: {
           "now-1h": "Last hour",
@@ -86,9 +84,7 @@ export const watchaMessages = {
           mobile_notifications: "Mobile notifications",
           usage: "Watcha usage",
         },
-        kiosk: { title: "Dashboard (whole Grafana)" },
         charts: {
-          title: "Dashboard (built-in charts)",
           partners: "Partner users",
           active_now: "Active users (5 min)",
           up: "Up",
@@ -155,8 +151,6 @@ export const watchaMessages = {
     synapseadmin: { auth: { welcome: "Console d'administration Watcha" } },
     resources: {
       dashboard: { name: "Tableau de bord |||| Tableau de bord" },
-      dashboard_kiosk: { name: "Tableau de bord (Grafana entier) |||| Tableau de bord (Grafana entier)" },
-      dashboard_charts: { name: "Tableau de bord (graphiques intégrés) |||| Tableau de bord (graphiques intégrés)" },
       security: { name: "Extensions bloquées |||| Extensions bloquées" },
       account_history: { name: "Historique des comptes |||| Historique des comptes" },
       message_retention: { name: "Profondeur des messages |||| Profondeur des messages" },
@@ -218,7 +212,7 @@ export const watchaMessages = {
       save_error: "Erreur lors de la sauvegarde.",
       saved: "Enregistré.",
       dashboard: {
-        title: "Tableau de bord Grafana",
+        title: "Tableau de bord",
         range: "Période",
         ranges: {
           "now-1h": "Dernière heure",
@@ -242,9 +236,7 @@ export const watchaMessages = {
           mobile_notifications: "Notifications mobiles",
           usage: "Utilisation de Watcha",
         },
-        kiosk: { title: "Tableau de bord (Grafana entier)" },
         charts: {
-          title: "Tableau de bord (graphiques intégrés)",
           partners: "Utilisateurs partenaires",
           active_now: "Utilisateurs actifs (5 min)",
           up: "Actives",

@@ -279,7 +279,7 @@ export const DashboardChartsPage = () => {
   const loading = !data;
 
   return (
-    <WatchaPage title="watcha.dashboard.charts.title" state="ready">
+    <WatchaPage title="watcha.dashboard.title" state="ready">
       <TextField
         select
         size="small"
