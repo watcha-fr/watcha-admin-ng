@@ -3,6 +3,8 @@
 import { ReactNode, useEffect } from "react";
 import { Layout } from "react-admin";
 
+import { WatchaAppBar } from "./ServerVersion";
+
 export const APP_TITLE = "Watcha";
 
 export const documentTitle = (page?: string | null) => {
@@ -30,7 +32,7 @@ const DocumentTitle = () => {
 };
 
 export const WatchaLayout = ({ children }: { children: ReactNode }) => (
-  <Layout>
+  <Layout appBar={WatchaAppBar}>
     {children}
     <DocumentTitle />
   </Layout>
