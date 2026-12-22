@@ -10,7 +10,13 @@ const WATCHA_DARK_SIDEBAR = "#0e1114";
 
 const sidebar = (background: string, color: string) => ({
   RaSidebar: {
-    styleOverrides: { root: { "& .RaSidebar-fixed, & .MuiPaper-root": { backgroundColor: background, color } } },
+    styleOverrides: {
+      root: {
+        "& .RaSidebar-fixed, & .MuiPaper-root": { backgroundColor: background, color },
+        // the fixed menu is 100vh - app bar: once the bar hides on scroll, the docked column fills the gap below it
+        "&.RaSidebar-docked, & .RaSidebar-docked": { height: "auto", alignSelf: "stretch", backgroundColor: background },
+      },
+    },
   },
   RaMenuItemLink: {
     styleOverrides: {
