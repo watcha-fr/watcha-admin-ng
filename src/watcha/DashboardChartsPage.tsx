@@ -4,7 +4,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
 import { Alert, Box, Card, CardContent, Grid, MenuItem, Skeleton, TextField, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { BarChart } from "@mui/x-charts/BarChart";
+import { PieChart } from "@mui/x-charts/PieChart";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslate } from "react-admin";
@@ -28,9 +28,11 @@ const RANGES: Record<string, number> = {
 
 type Unit = "count" | "percent" | "bytes" | "bytes_per_second";
 
-type Query = { expr: string; label?: string; legend?: (metric: Record<string, string>) => string };
+// negate : courbe tracée sous l'axe (émission en miroir de la réception, comme Grafana)
+type Query = { expr: string; label?: string; negate?: boolean; legend?: (metric: Record<string, string>) => string };
 
-type LinePanel = { key: string; unit: Unit; queries: (instance: string, window: string) => Query[] };
+// mirror : axe symétrique, zéro au centre, valeurs affichées sans signe
+type LinePanel = { key: string; unit: Unit; mirror?: boolean; queries: (instance: string, window: string) => Query[] };
 
 const LINE_PANELS: LinePanel[] = [
   {
@@ -51,6 +53,7 @@ const LINE_PANELS: LinePanel[] = [
   {
     key: "bandwidth",
     unit: "bytes_per_second",
+    mirror: true,
     queries: () => [
       {
         expr: 'instance:node_network_receive_bytes_excluding_lo:rate1m{job="node"}',
@@ -59,6 +62,7 @@ const LINE_PANELS: LinePanel[] = [
       {
         expr: 'instance:node_network_transmit_bytes_excluding_lo:rate1m{job="node"}',
         label: "watcha.dashboard.charts.sent",
+        negate: true,
       },
     ],
   },
@@ -77,6 +81,7 @@ const LINE_PANELS: LinePanel[] = [
   },
 ];
 
+// parts d'un tout (types de salons, d'espaces, plateformes) : affichées en camembert
 type BarPanel = { key: string; bars: { metric: string; label: string }[] };
 
 const BAR_PANELS: BarPanel[] = [
@@ -205,7 +210,7 @@ const loadAll = async (prom: Prometheus, seconds: number, translate: (key: strin
               : query.legend
                 ? query.legend(s.metric) || translate(`watcha.dashboard.panels.${panel.key}`)
                 : translate(`watcha.dashboard.panels.${panel.key}`),
-            values: s.values,
+            values: query.negate ? s.values.map(([t, v]): [number, string] => [t, String(-Number(v))]) : s.values,
           }));
         })
       );
@@ -338,7 +343,11 @@ export const DashboardChartsPage = () => {
 
           {LINE_PANELS.map(panel => {
             const line = data?.lines[panel.key];
-            const format = formatter(panel.unit, locale);
+            const raw = formatter(panel.unit, locale);
+            const format = panel.mirror ? (v: number | null) => (v == null ? raw(v) : raw(Math.abs(v))) : raw;
+            const peak = panel.mirror
+              ? Math.max(1, ...(line?.curves.flatMap(c => c.data.map(v => Math.abs(v ?? 0))) ?? []))
+              : undefined;
             return (
               <Grid key={panel.key} size={{ xs: 12, lg: 6 }}>
                 <ChartCard title={translate(`watcha.dashboard.panels.${panel.key}`)} loading={loading}>
@@ -347,7 +356,13 @@ export const DashboardChartsPage = () => {
                       height={240}
                       hideLegend={line.curves.length < 2}
                       xAxis={[{ data: line.times, scaleType: "time", valueFormatter: timeFormat }]}
-                      yAxis={[{ valueFormatter: (v: number) => format(v), width: 72 }]}
+                      yAxis={[
+                        {
+                          valueFormatter: (v: number) => format(v),
+                          width: 72,
+                          ...(peak !== undefined && { min: -peak, max: peak }),
+                        },
+                      ]}
                       series={line.curves.map((curve, index) => ({
                         data: curve.data,
                         label: curve.label,
@@ -367,25 +382,33 @@ export const DashboardChartsPage = () => {
 
           {BAR_PANELS.map(panel => {
             const bars = data?.bars[panel.key] ?? [];
+            const total = bars.reduce((sum, b) => sum + b.value, 0);
             return (
               <Grid key={panel.key} size={{ xs: 12, md: 4 }}>
                 <ChartCard title={translate(`watcha.dashboard.panels.${panel.key}`)} loading={loading}>
-                  <BarChart
-                    height={200}
-                    layout="horizontal"
-                    hideLegend
-                    yAxis={[{ scaleType: "band", data: bars.map(b => b.label), width: 120 }]}
-                    xAxis={[{ valueFormatter: (v: number) => count(v) }]}
-                    series={[
-                      {
-                        data: bars.map(b => b.value),
-                        color: colors[0],
-                        valueFormatter: v => count(v),
-                        barLabel: item => count(item.value),
-                      },
-                    ]}
-                    borderRadius={4}
-                  />
+                  {total > 0 ? (
+                    <PieChart
+                      height={200}
+                      series={[
+                        {
+                          data: bars.map((b, index) => ({
+                            id: b.label,
+                            label: b.label,
+                            value: b.value,
+                            color: colors[index],
+                          })),
+                          innerRadius: 0,
+                          paddingAngle: 1,
+                          cornerRadius: 4,
+                          arcLabel: item => `${Math.round((item.value / total) * 100)} %`,
+                          arcLabelMinAngle: 20,
+                          valueFormatter: item => `${count(item.value)} (${Math.round((item.value / total) * 100)} %)`,
+                        },
+                      ]}
+                    />
+                  ) : (
+                    <Typography color="text.secondary">{translate("watcha.dashboard.charts.no_data")}</Typography>
+                  )}
                 </ChartCard>
               </Grid>
             );

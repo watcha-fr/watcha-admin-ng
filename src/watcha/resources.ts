@@ -1,6 +1,6 @@
 import BlockIcon from "@mui/icons-material/Block";
 import HistoryIcon from "@mui/icons-material/History";
-import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
+import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import QueryStatsIcon from "@mui/icons-material/QueryStats";
 import { ResourceProps } from "react-admin";
 
@@ -13,6 +13,6 @@ import RetentionPage from "./RetentionPage";
 export const watchaResources: ResourceProps[] = [
   { name: "dashboard", list: DashboardChartsPage, icon: QueryStatsIcon },
   { name: "security", list: ExtensionsPage, icon: BlockIcon },
-  { name: "account_history", list: AccountHistoryPage, icon: ManageAccountsIcon },
+  { name: "account_history", list: AccountHistoryPage, icon: ReceiptLongIcon },
   { name: "message_retention", list: RetentionPage, icon: HistoryIcon },
 ];
