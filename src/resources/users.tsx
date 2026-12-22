@@ -103,7 +103,7 @@ const userFilters = [
   // watcha! vocabulaire de la fiche : locked = « Désactivé », deactivated = compte supprimé
   <BooleanInput label="watcha.users.filters.show_disabled" source="locked" alwaysOn />,
   <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" alwaysOn />,
-  // watcha+ comptes à relancer : jamais connectés ou plus vus depuis N jours
+  // watcha+ comptes à relancer : plus vus depuis N jours, ou sans trace (Synapse oublie les connexions après 28 j)
   <SelectInput
     label="watcha.users.filters.inactive_since"
     source="inactive_days"
