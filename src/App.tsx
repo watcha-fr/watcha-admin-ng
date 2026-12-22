@@ -27,6 +27,8 @@ import { WatchaLayout } from "./watcha/Layout"; // watcha+
 import { watchaMessages } from "./watcha/i18n"; // watcha+
 import { watchaResources } from "./watcha/resources"; // watcha+
 import SupportPage from "./watcha/SupportPage"; // watcha+
+import TicketPage from "./watcha/TicketPage"; // watcha+
+import TicketsPage from "./watcha/TicketsPage"; // watcha+
 import { watchaDarkTheme, watchaLightTheme } from "./watcha/theme"; // watcha+
 
 // TODO: Can we use lazy loading together with browser locale?
@@ -87,6 +89,22 @@ const App = () => (
         element={
           <Authenticated>
             <SupportPage />
+          </Authenticated>
+        }
+      />
+      <Route
+        path="/support/tickets"
+        element={
+          <Authenticated>
+            <TicketsPage />
+          </Authenticated>
+        }
+      />
+      <Route
+        path="/support/tickets/:id"
+        element={
+          <Authenticated>
+            <TicketPage />
           </Authenticated>
         }
       />
