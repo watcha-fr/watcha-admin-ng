@@ -19,6 +19,15 @@ export const watchaMessages = {
           deleted: "Deleted",
           partner: "Partner",
         },
+        erase: {
+          title: "Permanently delete this account? |||| Permanently delete these %{smart_count} accounts?",
+          irreversible: "This cannot be undone. |||| This cannot be undone.",
+          removes: "For this person, this deletes: |||| For each of these people, this deletes:",
+          nextcloud: "their Nextcloud account, if any, with all their files;",
+          keycloak: "their Keycloak account: they can no longer sign in;",
+          synapse: "their messaging profile and data (GDPR erasure); the identifier stays taken and cannot be reused.",
+          alternative: "To block access reversibly, use the « Disabled » switch instead.",
+        },
         filters: {
           show_partners: "Show partners",
           show_disabled: "Show disabled users",
@@ -176,6 +185,16 @@ export const watchaMessages = {
           joined_rooms: "Salons rejoints",
           deleted: "Supprimé",
           partner: "Partenaire",
+        },
+        erase: {
+          title: "Supprimer définitivement ce compte ? |||| Supprimer définitivement ces %{smart_count} comptes ?",
+          irreversible: "Cette action est irréversible. |||| Cette action est irréversible.",
+          removes: "Pour cette personne, elle supprime : |||| Pour chacune de ces personnes, elle supprime :",
+          nextcloud: "son compte Nextcloud, s'il existe, avec tous ses fichiers ;",
+          keycloak: "son compte Keycloak : elle ne pourra plus se connecter ;",
+          synapse:
+            "son profil et ses données de messagerie (effacement RGPD) ; l'identifiant reste réservé et ne pourra pas être réutilisé.",
+          alternative: "Pour bloquer l'accès de façon réversible, utilisez plutôt l'interrupteur « Désactivé ».",
         },
         filters: {
           show_partners: "Afficher les partenaires",

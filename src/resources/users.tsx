@@ -33,6 +33,7 @@ import {
   ReferenceField,
   ReferenceManyField,
   ResourceProps,
+  SaveButton,
   SearchInput,
   SelectInput,
   SimpleForm,
@@ -41,6 +42,7 @@ import {
   TabbedFormTabs,
   TextField,
   TextInput,
+  Toolbar,
   TopToolbar,
   maxLength,
   regex,
@@ -59,6 +61,7 @@ import { MediaIDField, ProtectMediaButton, QuarantineMediaButton } from "../comp
 import { WatchaUserCreate } from "../watcha/UserCreate"; // watcha+
 import { WatchaUserOverview } from "../watcha/UserOverview"; // watcha+
 import { PartnerField } from "../watcha/PartnerField"; // watcha+
+import { WatchaEraseConfirmContent } from "../watcha/EraseConfirm"; // watcha+
 
 const choices_medium = [
   { id: "email", name: "resources.users.email" },
@@ -94,14 +97,24 @@ const userFilters = [
   <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" alwaysOn />,
 ];
 
+// watcha+ confirmation explicite : Nextcloud et Keycloak sont supprimés aussi
+const WatchaBulkEraseButton = () => {
+  const { selectedIds = [] } = useListContext();
+  return (
+    <BulkDeleteButton
+      label="resources.users.action.erase"
+      confirmTitle="watcha.users.erase.title"
+      confirmContent={<WatchaEraseConfirmContent count={Math.max(selectedIds.length, 1)} />}
+      mutationMode="pessimistic"
+    />
+  );
+};
+// +watcha
+
 const UserBulkActionButtons = () => (
   <>
     <ServerNoticeBulkButton />
-    <BulkDeleteButton
-      label="resources.users.action.erase"
-      confirmTitle="resources.users.helper.erase"
-      mutationMode="pessimistic"
-    />
+    <WatchaBulkEraseButton />
   </>
 );
 
@@ -159,9 +172,8 @@ const UserEditActions = () => {
       {!record?.deactivated && <ServerNoticeButton />}
       <DeleteButton
         label="resources.users.action.erase"
-        confirmTitle={translate("resources.users.helper.erase", {
-          smart_count: 1,
-        })}
+        confirmTitle={translate("watcha.users.erase.title", { smart_count: 1 })} // watcha!
+        confirmContent={<WatchaEraseConfirmContent />} // watcha+
         mutationMode="pessimistic"
       />
     </TopToolbar>
@@ -206,6 +218,14 @@ const UserTitle = () => {
   );
 };
 
+// watcha+ seul « Effacer les données » (en haut) supprime : pas de second bouton à côté d'Enregistrer
+const UserEditToolbar = () => (
+  <Toolbar>
+    <SaveButton />
+  </Toolbar>
+);
+// +watcha
+
 export const UserEdit = (props: EditProps) => {
   const translate = useTranslate();
   const createPath = useCreatePath();
@@ -213,7 +233,10 @@ export const UserEdit = (props: EditProps) => {
   return (
     <Edit {...props} title={<UserTitle />} actions={<UserEditActions />} mutationMode="pessimistic">
       {/* watcha! fiche en deux colonnes (mise en page Ketesa), onglets défilants */}
-      <TabbedForm tabs={<TabbedFormTabs variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile />}>
+      <TabbedForm
+        toolbar={<UserEditToolbar />}
+        tabs={<TabbedFormTabs variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile />}
+      >
         <FormTab label={translate("resources.users.name", { smart_count: 1 })} icon={<PersonPinIcon />}>
           <WatchaUserOverview />
         </FormTab>
