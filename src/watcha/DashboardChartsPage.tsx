@@ -84,12 +84,27 @@ const LINE_PANELS: LinePanel[] = [
   {
     key: "share_type",
     unit: "count",
-    queries: () => [{ expr: "sum by (type) (nextcloud_shares_total)", legend: m => m.type }],
+    // « link » compte tous les liens publics, « authlink » ceux protégés par mot de passe : on garde des parts disjointes
+    queries: () => [
+      {
+        expr: 'sum by (type) (nextcloud_shares_total{type!="link"})',
+        legend: m => `watcha.dashboard.charts.shares.${m.type}`,
+      },
+      {
+        expr: 'sum(nextcloud_shares_total{type="link"}) - sum(nextcloud_shares_total{type="authlink"})',
+        label: "watcha.dashboard.charts.shares.openlink",
+      },
+    ],
   },
   {
     key: "federated_share",
     unit: "count",
-    queries: () => [{ expr: "sum by (direction) (nextcloud_shares_federated_total)", legend: m => m.direction }],
+    queries: () => [
+      {
+        expr: "sum by (direction) (nextcloud_shares_federated_total)",
+        legend: m => `watcha.dashboard.charts.federated.${m.direction}`,
+      },
+    ],
   },
 ];
 
@@ -402,7 +417,11 @@ type Loaded = {
   tiles: { users?: number; partners?: number; active?: number; push?: number };
 };
 
-const loadAll = async (prom: Prometheus, seconds: number, translate: (key: string) => string): Promise<Loaded> => {
+const loadAll = async (
+  prom: Prometheus,
+  seconds: number,
+  translate: (key: string, options?: { _: string }) => string
+): Promise<Loaded> => {
   const end = Math.floor(Date.now() / 1000);
   const step = stepFor(seconds);
   const window = rateWindow(step);
@@ -414,12 +433,14 @@ const loadAll = async (prom: Prometheus, seconds: number, translate: (key: strin
       const results = await Promise.all(
         panel.queries(i, window).map(async query => {
           const series: Series[] = await prom.range(query.expr, end - seconds, end, step).catch(() => []);
+          // une légende « watcha.… » est une clé de traduction, à défaut la valeur brute du label
+          const legend = (metric: Record<string, string>) => {
+            const text = query.legend?.(metric);
+            if (!text) return translate(`watcha.dashboard.panels.${panel.key}`);
+            return text.startsWith("watcha.") ? translate(text, { _: text.split(".").pop()! }) : text;
+          };
           return series.map(s => ({
-            label: query.label
-              ? translate(query.label)
-              : query.legend
-                ? query.legend(s.metric) || translate(`watcha.dashboard.panels.${panel.key}`)
-                : translate(`watcha.dashboard.panels.${panel.key}`),
+            label: query.label ? translate(query.label) : legend(s.metric),
             values: query.negate ? s.values.map(([t, v]): [number, string] => [t, String(-Number(v))]) : s.values,
           }));
         })
