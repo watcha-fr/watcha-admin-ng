@@ -103,12 +103,14 @@ const userFilters = [
   <SearchInput source="name" alwaysOn />,
   // comptes à relancer : plus vus depuis N jours, ou sans trace (Synapse oublie les connexions après 28 j)
   <SelectInput
-    label="watcha.users.filters.inactive_since"
+    label={false}
+    hiddenLabel // même hauteur que la recherche : le texte affiché dit ce que filtre le menu
     source="inactive_days"
     choices={INACTIVE_CHOICES}
     emptyText="watcha.users.filters.inactive_any"
     helperText={false}
-    sx={{ minWidth: 200 }}
+    slotProps={{ select: { displayEmpty: true } }}
+    sx={{ minWidth: 260 }}
     alwaysOn
   />,
   <FilterCaption source="__show" label="watcha.users.filters.show" alwaysOn />,
