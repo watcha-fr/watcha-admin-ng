@@ -38,6 +38,7 @@ const SynapseVersionItem = () => {
         borderBottom: 1,
         borderColor: "divider",
         color: "text.secondary",
+        whiteSpace: "nowrap",
       }}
     >
       <InfoOutlinedIcon fontSize="small" />
