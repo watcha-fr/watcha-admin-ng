@@ -133,7 +133,7 @@ export const UserList = (props: ListProps) => (
       <DataTable.Col source="admin" field={BooleanField} />
       <DataTable.Col source="deactivated" field={BooleanField} />
       <DataTable.Col source="locked" field={BooleanField} />
-      <DataTable.Col source="erased" field={BooleanField} />
+      {/* watcha! colonne « Effacé » retirée : Synapse ne trie pas sur erased (400) */}
       <DataTable.Col source="creation_ts" label="resources.users.fields.creation_ts_ms">
         <DateField source="creation_ts" showTime options={DATE_FORMAT} />
       </DataTable.Col>

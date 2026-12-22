@@ -4,6 +4,28 @@ import { DataProvider, DeleteParams, Identifier, PaginationPayload, RaRecord, So
 import { buildUrl, fetchJsonFromAbsoluteUrl, requireStoredBaseUrl, requireStoredHomeServer } from "./synapse";
 import { dropUnchangedUserFields, withWatchaUsers } from "../watcha/users"; // watcha+
 
+// watcha+ colonnes de la console dont le champ de tri Synapse porte un autre nom
+const WATCHA_SORT_FIELDS: Record<string, string> = { creation_ts_ms: "creation_ts", avatar_src: "avatar_url" };
+// Tris acceptés par /_synapse/admin/v2/users : un tri mémorisé par le navigateur sur une autre colonne retombe sur le nom.
+const SYNAPSE_USER_SORTS = new Set([
+  "name",
+  "is_guest",
+  "admin",
+  "user_type",
+  "deactivated",
+  "shadow_banned",
+  "displayname",
+  "avatar_url",
+  "creation_ts",
+  "last_seen_ts",
+  "locked",
+]);
+export const watchaSortField = (resource: string, field: string) => {
+  const sort = WATCHA_SORT_FIELDS[field] ?? field;
+  return resource === "users" && !SYNAPSE_USER_SORTS.has(sort) ? "name" : sort;
+};
+// +watcha
+
 interface Room {
   room_id: string;
   name?: string;
@@ -710,7 +732,7 @@ const dataProvider = {
       deactivated,
       locked,
       valid,
-      order_by: field === "creation_ts_ms" ? "creation_ts" : field, // watcha! Synapse refuse creation_ts_ms (400)
+      order_by: watchaSortField(resource, field), // watcha! champs que Synapse refuse en order_by (400)
       dir: getSearchOrder(order),
     };
 
