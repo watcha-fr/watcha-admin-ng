@@ -18,7 +18,9 @@ const {
   dataTableColMock: vi.fn((props: any) => <span data-testid="data-table-col">{props.source ?? props.label}</span>),
   deleteButtonMock: vi.fn((props: any) => <div data-testid="delete-button">{props.label}</div>),
   exportButtonMock: vi.fn(({ disabled, maxResults }: any) => (
-    <button type="button">{String(disabled)}:{String(maxResults ?? "")}</button>
+    <button type="button">
+      {String(disabled)}:{String(maxResults ?? "")}
+    </button>
   )),
   selectInputMock: vi.fn(({ source }: any) => <span>{source}</span>),
   serverNoticeBulkButtonMock: vi.fn(() => <span>server-notice-bulk</span>),
@@ -148,7 +150,7 @@ describe("users resource", () => {
     expect(screen.getAllByRole("button")[0].textContent).toBe("false:10000");
     expect(screen.getByText("server-notice-bulk")).toBeTruthy();
     expect(screen.getByTestId("bulk-delete").textContent).toBe("resources.users.action.erase");
-    expect(screen.getByText("CSV Import")).toBeTruthy();
+    expect(screen.getByText("watcha.users.csv_import")).toBeTruthy();
     expect(screen.getAllByTestId("data-table")[0].getAttribute("data-row-click")).toBe("edit");
   });
 

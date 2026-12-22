@@ -717,7 +717,8 @@ export const deleteMedia = async ({
 /** Main react-admin data provider plus Synapse-specific helper methods. */
 const dataProvider = {
   getList: async (resource, params) => {
-    const { user_id, name, guests, partners, deactivated, locked, search_term, destination, valid } = params.filter;
+    const { user_id, name, guests, partners, inactive_days, deactivated, locked, search_term, destination, valid } =
+      params.filter;
     const { page, perPage } = params.pagination as PaginationPayload;
     const { field, order } = params.sort as SortPayload;
     const from = (page - 1) * perPage;
@@ -730,6 +731,7 @@ const dataProvider = {
       destination,
       guests,
       partners, // watcha+
+      last_seen_before: inactive_days ? Date.now() - Number(inactive_days) * 86_400_000 : undefined, // watcha+
       deactivated,
       locked,
       valid,

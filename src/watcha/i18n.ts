@@ -18,7 +18,10 @@ export const watchaMessages = {
           joined_rooms: "Rooms joined",
           deleted: "Deleted",
           partner: "Partner",
+          last_seen: "Last seen",
         },
+        never_seen: "Never",
+        csv_import: "CSV import",
         erase: {
           title: "Permanently delete this account? |||| Permanently delete these %{smart_count} accounts?",
           irreversible: "This cannot be undone. |||| This cannot be undone.",
@@ -32,6 +35,12 @@ export const watchaMessages = {
           show_partners: "Show partners",
           show_disabled: "Show disabled users",
           show_deleted: "Show deleted accounts",
+          inactive_since: "Not seen for",
+          inactive_any: "Any time",
+          inactive_30: "30 days (or never)",
+          inactive_90: "3 months (or never)",
+          inactive_180: "6 months (or never)",
+          inactive_365: "1 year (or never)",
         },
         danger_zone: "Sensitive setting",
         helper: {
@@ -164,17 +173,41 @@ export const watchaMessages = {
     },
   },
   fr: {
-    synapseadmin: { auth: { welcome: "Console d'administration Watcha" } },
+    synapseadmin: {
+      auth: { welcome: "Console d'administration Watcha", supports_specs: "prend en charge les spécifications Matrix" },
+      rooms: { details: "Détails du salon" },
+    },
     resources: {
+      reports: {
+        fields: { event_json: { content: { url: "URL", info: { mimetype: "Type" } } } },
+        action: {
+          erase: {
+            title: "Supprimer l'événement signalé",
+            content: "Voulez-vous vraiment supprimer l'événement signalé ? Cette action est irréversible.",
+          },
+        },
+      },
+      users_media: { action: { open: "Ouvrir le média dans une nouvelle fenêtre" } },
       dashboard: { name: "Tableau de bord |||| Tableau de bord" },
       security: { name: "Extensions bloquées |||| Extensions bloquées" },
       account_history: { name: "Historique des comptes |||| Historique des comptes" },
       message_retention: { name: "Profondeur des messages |||| Profondeur des messages" },
       users: {
-        fields: { user_type: "Type de compte" },
+        fields: { user_type: "Type de compte", erased: "Effacé", show_locked: "Afficher les comptes verrouillés" },
         helper: { password: "Changer le mot de passe déconnecte la personne de toutes ses sessions." },
       },
-      destinations: { name: "Fédération" },
+      destinations: {
+        name: "Fédération",
+        fields: {
+          destination: "Destination",
+          failure_ts: "Date de l'échec",
+          retry_last_ts: "Dernière tentative",
+          retry_interval: "Intervalle entre tentatives",
+          last_successful_stream_ordering: "Dernier flux réussi",
+          stream_ordering: "Flux",
+        },
+        action: { reconnect: "Reconnecter" },
+      },
     },
     watcha: {
       users: {
@@ -185,7 +218,10 @@ export const watchaMessages = {
           joined_rooms: "Salons rejoints",
           deleted: "Supprimé",
           partner: "Partenaire",
+          last_seen: "Dernière connexion",
         },
+        never_seen: "Jamais",
+        csv_import: "Importer un CSV",
         erase: {
           title: "Supprimer définitivement ce compte ? |||| Supprimer définitivement ces %{smart_count} comptes ?",
           irreversible: "Cette action est irréversible. |||| Cette action est irréversible.",
@@ -200,6 +236,12 @@ export const watchaMessages = {
           show_partners: "Afficher les partenaires",
           show_disabled: "Afficher les utilisateurs désactivés",
           show_deleted: "Afficher les comptes supprimés",
+          inactive_since: "Pas connecté depuis",
+          inactive_any: "Peu importe",
+          inactive_30: "30 jours (ou jamais)",
+          inactive_90: "3 mois (ou jamais)",
+          inactive_180: "6 mois (ou jamais)",
+          inactive_365: "1 an (ou jamais)",
         },
         danger_zone: "Réglage sensible",
         helper: {

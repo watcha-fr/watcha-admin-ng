@@ -62,6 +62,7 @@ import { WatchaUserCreate } from "../watcha/UserCreate"; // watcha+
 import { WatchaUserOverview } from "../watcha/UserOverview"; // watcha+
 import { PartnerField } from "../watcha/PartnerField"; // watcha+
 import { WatchaEraseConfirmContent } from "../watcha/EraseConfirm"; // watcha+
+import { watchaUserExporter } from "../watcha/userExport"; // watcha+
 
 const choices_medium = [
   { id: "email", name: "resources.users.email" },
@@ -80,7 +81,7 @@ const UserListActions = () => {
     <TopToolbar>
       <CreateButton />
       <ExportButton disabled={isPending || total === 0} maxResults={10000} />
-      <Button to="/import_users" label="CSV Import">
+      <Button to="/import_users" label="watcha.users.csv_import">
         <GetAppIcon sx={{ transform: "rotate(180deg)", fontSize: "20px" }} />
       </Button>
     </TopToolbar>
@@ -89,11 +90,27 @@ const UserListActions = () => {
 
 const UserPagination = () => <Pagination rowsPerPageOptions={[10, 25, 50, 100, 500, 1000]} />;
 
+// watcha+
+const INACTIVE_CHOICES = [30, 90, 180, 365].map(days => ({
+  id: days,
+  name: `watcha.users.filters.inactive_${days}`,
+}));
+// +watcha
+
 const userFilters = [
   <SearchInput source="name" alwaysOn />,
   <BooleanInput label="watcha.users.filters.show_partners" source="partners" alwaysOn />, // watcha! remplace guests
   // watcha! vocabulaire de la fiche : locked = « Désactivé », deactivated = compte supprimé
   <BooleanInput label="watcha.users.filters.show_disabled" source="locked" alwaysOn />,
+  // watcha+ comptes à relancer : jamais connectés ou plus vus depuis N jours
+  <SelectInput
+    label="watcha.users.filters.inactive_since"
+    source="inactive_days"
+    choices={INACTIVE_CHOICES}
+    emptyText="watcha.users.filters.inactive_any"
+    alwaysOn
+  />,
+  // +watcha
   <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" alwaysOn />,
 ];
 
@@ -120,7 +137,7 @@ const UserBulkActionButtons = () => (
 
 // watcha+ largeurs stables : sans ça, la table se recalcule sur le contenu de chaque page
 const USER_LIST_COLUMNS = {
-  "& th, & .column-id, & .column-creation_ts": { whiteSpace: "nowrap" },
+  "& th, & .column-id, & .column-creation_ts, & .column-last_seen_ts": { whiteSpace: "nowrap" },
   "& td.column-displayname": { maxWidth: 320, overflowWrap: "anywhere" },
 };
 // +watcha
@@ -129,6 +146,7 @@ export const UserList = (props: ListProps) => (
   <List
     {...props}
     filters={userFilters}
+    exporter={watchaUserExporter} // watcha+ e-mail, domaine et salons
     filterDefaultValues={{ partners: true, deactivated: false, locked: false }}
     sort={{ field: "name", order: "ASC" }}
     actions={<UserListActions />}
@@ -155,6 +173,10 @@ export const UserList = (props: ListProps) => (
       {/* watcha! colonne « Effacé » retirée : Synapse ne trie pas sur erased (400) */}
       <DataTable.Col source="creation_ts" label="resources.users.fields.creation_ts_ms">
         <DateField source="creation_ts" showTime options={DATE_FORMAT} />
+      </DataTable.Col>
+      {/* watcha+ */}
+      <DataTable.Col source="last_seen_ts" label="watcha.users.fields.last_seen">
+        <DateField source="last_seen_ts" showTime options={DATE_FORMAT} emptyText="watcha.users.never_seen" />
       </DataTable.Col>
     </DataTable>
   </List>
