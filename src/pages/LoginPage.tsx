@@ -27,6 +27,7 @@ import {
   splitMxid,
 } from "../synapse/synapse";
 import storage from "../storage";
+import { resolveHomeserver } from "../watcha/homeserver"; // watcha+
 
 const FormBox = styled(Box)(({ theme }) => ({
   display: "flex",
@@ -99,6 +100,12 @@ const LoginPage = () => {
   // +watcha
   const base_url = allowSingleBaseUrl ? restrictBaseUrl : (imposedBaseUrl ?? storage.getItem("base_url")); // watcha!
   const [ssoBaseUrl, setSSOBaseUrl] = useState("");
+  // watcha+ le serveur imposé peut être l'adresse d'Element : on suit son .well-known
+  const [imposedHomeserver, setImposedHomeserver] = useState<string | null>(null);
+  useEffect(() => {
+    if (imposedBaseUrl) resolveHomeserver(imposedBaseUrl).then(setImposedHomeserver);
+  }, [imposedBaseUrl]);
+  // +watcha
 
   useEffect(() => {
     const loginToken = /[?&]loginToken=([a-zA-Z0-9_-]+)/.exec(window.location.href);
@@ -169,7 +176,7 @@ const LoginPage = () => {
   // watcha+ arrivé d'Element avec un serveur imposé : on part au SSO sans clic, sauf ?no_auto_redirect=1
   const autoSSODone = useRef(false);
   useEffect(() => {
-    if (autoSSODone.current || !imposedBaseUrl || ssoBaseUrl === "" || ssoBaseUrl !== imposedBaseUrl) return;
+    if (autoSSODone.current || !imposedHomeserver || ssoBaseUrl === "" || ssoBaseUrl !== imposedHomeserver) return; // watcha!
     if (params.get("no_auto_redirect") === "1" || /[?&]loginToken=/.test(window.location.href)) return;
     autoSSODone.current = true;
     handleSSO();
@@ -192,6 +199,24 @@ const LoginPage = () => {
         });
       }
     };
+
+    // watcha+ adresse d'Element ou barre oblique finale : on remplace par l'adresse du Synapse
+    useEffect(() => {
+      if (!allowAnyBaseUrl || !/^https?:\/\/[^/]+/.test(formData.base_url ?? "")) return;
+      let alive = true;
+      const timer = setTimeout(
+        () =>
+          resolveHomeserver(formData.base_url).then(url => {
+            if (alive && url !== formData.base_url) form.setValue("base_url", url);
+          }),
+        400
+      );
+      return () => {
+        alive = false;
+        clearTimeout(timer);
+      };
+    }, [formData.base_url, form]);
+    // +watcha
 
     useEffect(() => {
       if (formData.base_url === "" && allowMultipleBaseUrls) {
