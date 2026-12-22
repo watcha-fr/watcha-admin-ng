@@ -38,6 +38,12 @@ vi.mock("../components/ServerNotices", () => ({
   ServerNoticeButton: serverNoticeButtonMock,
 }));
 
+// watcha+
+vi.mock("../watcha/UserOverview", () => ({
+  WatchaUserOverview: () => <span>user-overview</span>,
+}));
+// +watcha
+
 vi.mock("../components/devices", () => ({
   DeviceRemoveButton: () => <span>device-remove-button</span>,
 }));

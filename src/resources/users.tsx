@@ -38,6 +38,7 @@ import {
   SimpleForm,
   SimpleFormIterator,
   TabbedForm,
+  TabbedFormTabs,
   TextField,
   TextInput,
   TopToolbar,
@@ -56,6 +57,7 @@ import { DATE_FORMAT } from "../components/date";
 import { DeviceRemoveButton } from "../components/devices";
 import { MediaIDField, ProtectMediaButton, QuarantineMediaButton } from "../components/media";
 import { WatchaUserCreate } from "../watcha/UserCreate"; // watcha+
+import { WatchaUserOverview } from "../watcha/UserOverview"; // watcha+
 
 const choices_medium = [
   { id: "email", name: "resources.users.email" },
@@ -192,23 +194,11 @@ export const UserEdit = (props: EditProps) => {
   const createPath = useCreatePath();
 
   return (
-    <Edit {...props} title={<UserTitle />} actions={<UserEditActions />}>
-      <TabbedForm>
+    <Edit {...props} title={<UserTitle />} actions={<UserEditActions />} mutationMode="pessimistic">
+      {/* watcha! fiche en deux colonnes (mise en page Ketesa), onglets défilants */}
+      <TabbedForm tabs={<TabbedFormTabs variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile />}>
         <FormTab label={translate("resources.users.name", { smart_count: 1 })} icon={<PersonPinIcon />}>
-          <AvatarField source="avatar_src" sortable={false} sx={{ height: "120px", width: "120px", float: "right" }} />
-          <TextInput source="id" disabled />
-          <TextInput source="displayname" />
-          <PasswordInput source="password" autoComplete="new-password" helperText="resources.users.helper.password" />
-          <SelectInput source="user_type" choices={choices_type} translateChoice={false} resettable />
-          <BooleanInput source="admin" />
-          {/* watcha! un seul interrupteur « Désactivé » sur locked ; désactivation et effacement par « Supprimer » */}
-          <BooleanInput
-            source="locked"
-            label="watcha.users.fields.disabled"
-            helperText="watcha.users.helper.disabled"
-          />
-          <DateField source="creation_ts_ms" showTime options={DATE_FORMAT} />
-          <TextField source="consent_version" />
+          <WatchaUserOverview />
         </FormTab>
 
         <FormTab label="resources.users.threepid" icon={<ContactMailIcon />} path="threepid">

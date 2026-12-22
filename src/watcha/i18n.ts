@@ -15,7 +15,9 @@ export const watchaMessages = {
           email: "Email address",
           send_email: "Send the welcome email",
           disabled: "Disabled",
+          joined_rooms: "Rooms joined",
         },
+        danger_zone: "Sensitive setting",
         helper: {
           optional_id:
             "Optional. Fill it in if the account already exists in the directory: it will be created in the messaging and the document space under this identifier. Left empty, the account is created in all three, and the directory assigns its identifier.",
@@ -23,6 +25,7 @@ export const watchaMessages = {
             "It carries the account password. With no identifier given, the person signs in with that password.",
           disabled:
             "Blocks sign-in to the messaging, the document space and the directory. Reversible: nothing is deleted, the person gets everything back as it was.",
+          admin: "Gives full access to this administration console and to the server's administration API.",
         },
         errors: {
           already_exists:
@@ -123,7 +126,9 @@ export const watchaMessages = {
           email: "Adresse électronique",
           send_email: "Envoyer l'email de bienvenue",
           disabled: "Désactivé",
+          joined_rooms: "Salons rejoints",
         },
+        danger_zone: "Réglage sensible",
         helper: {
           optional_id:
             "Facultatif. À renseigner si le compte existe déjà dans l'annuaire : il sera créé dans la messagerie et l'espace documentaire sous cet identifiant. Laissé vide, le compte est créé dans les trois, et l'annuaire lui attribue son identifiant.",
@@ -131,6 +136,7 @@ export const watchaMessages = {
             "Il porte le mot de passe du compte. Sans identifiant saisi, la personne se connecte avec ce mot de passe.",
           disabled:
             "Empêche la connexion à la messagerie, à l'espace documentaire et à l'annuaire. Réversible : rien n'est supprimé, la personne retrouve tout en l'état.",
+          admin: "Donne un accès complet à cette console d'administration et à l'API d'administration du serveur.",
         },
         errors: {
           already_exists:
