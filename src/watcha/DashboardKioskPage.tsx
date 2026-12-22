@@ -14,7 +14,7 @@ export const kioskUrl = (baseUrl: string, range: string, theme: string) => {
   const instance = GRAFANA_INSTANCES[baseUrl.replace(/\/+$/, "")];
   const params = new URLSearchParams({ orgId: "1", from: range, to: "now", theme });
   if (instance) params.set("var-instance", instance);
-  return `${grafanaUrl(baseUrl)}/d/299792458/metriques-personnalisees-synapse?kiosk&${params.toString()}`;
+  return `${grafanaUrl(baseUrl)}/d/299792458/metriques-personnalisees-synapse?kiosk&_dash.hideTimePicker&_dash.hideVariables&_dash.hideLinks&${params.toString()}`;
 };
 
 export const DashboardKioskPage = () => {

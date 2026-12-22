@@ -9,7 +9,7 @@ describe("Grafana addresses", () => {
 
   it("opens the whole dashboard in kiosk mode, naming shared instances", () => {
     expect(kioskUrl("https://watchatest-core.watcha.fr", "now-7d", "dark")).toBe(
-      "https://watchatest-dashboard.watcha.fr/d/299792458/metriques-personnalisees-synapse?kiosk&orgId=1&from=now-7d&to=now&theme=dark"
+      "https://watchatest-dashboard.watcha.fr/d/299792458/metriques-personnalisees-synapse?kiosk&_dash.hideTimePicker&_dash.hideVariables&_dash.hideLinks&orgId=1&from=now-7d&to=now&theme=dark"
     );
     expect(kioskUrl("https://discuter-core.territoirenumeriqueouvert.org", "now-1h", "light")).toContain(
       "var-instance=discuter-sitiv"
