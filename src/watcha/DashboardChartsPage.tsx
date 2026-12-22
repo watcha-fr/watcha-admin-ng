@@ -14,10 +14,10 @@ import { WATCHA_ACCENT, WATCHA_ACCENT_TEXT } from "./theme";
 import { WatchaPage } from "./WatchaPage";
 import { Prometheus, Series, connectPrometheus, lastValue, rateWindow, stepFor } from "./prometheus";
 
-// Reference categorical palette (validated, fixed order), light and dark steps.
+// Watcha turquoise first, then the reference categorical palette (fixed order) without its teal, too close to it.
 const PALETTE = {
-  light: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
-  dark: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
+  light: [WATCHA_ACCENT_TEXT, "#257de0", "#f47230", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+  dark: [WATCHA_ACCENT, "#338ced", "#e76624", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
 };
 
 const RANGES: Record<string, number> = {
@@ -34,16 +34,13 @@ type Unit = "count" | "percent" | "bytes" | "bytes_per_second";
 type Query = { expr: string; label?: string; negate?: boolean; legend?: (metric: Record<string, string>) => string };
 
 // mirror : axe symétrique, zéro au centre, valeurs affichées sans signe
-// max : haut d'axe minimal (élargi si une courbe dépasse) ; threshold : seuil en rouge ; area : dessous rempli ;
-// brand : première courbe en turquoise Watcha
+// max : haut d'axe minimal (élargi si une courbe dépasse) ; threshold : seuil en rouge
 type LinePanel = {
   key: string;
   unit: Unit;
   mirror?: boolean;
   max?: number;
   threshold?: number;
-  area?: boolean;
-  brand?: boolean;
   queries: (instance: string, window: string) => Query[];
 };
 
@@ -53,8 +50,6 @@ const LINE_PANELS: LinePanel[] = [
     unit: "percent",
     max: 1.5,
     threshold: 1,
-    area: true,
-    brand: true,
     queries: (i, w) => [
       {
         expr: `rate(process_cpu_seconds_total{instance="${i}"}[${w}])`,
@@ -202,6 +197,181 @@ const Tile = ({ label, value, icon }: { label: string; value: React.ReactNode; i
     </CardContent>
   </Card>
 );
+
+// Like Grafana: from zero with headroom above the highest point; a flat curve sits in the middle;
+// mirrored panels are symmetric around zero.
+export const yDomain = (curves: Curve[], panel: Pick<LinePanel, "mirror" | "max">) => {
+  const values = curves.flatMap(c => c.data.filter((v): v is number => v !== null && !Number.isNaN(v)));
+  const highest = Math.max(0, ...values.map(Math.abs));
+  if (panel.mirror) {
+    const peak = 1.2 * Math.max(1, highest);
+    return { min: -peak, max: peak };
+  }
+  if (panel.max !== undefined) return { min: 0, max: Math.max(panel.max, 1.1 * highest) };
+  if (highest === 0) return { min: 0, max: 1 };
+  const flat = Math.min(...values) === highest;
+  return { min: 0, max: flat ? 2 * highest : 1.2 * highest };
+};
+
+type LegendItem = { id: string; label: string; color: string; value?: string };
+
+// Legend whose hovered entry highlights its curve or slice (the charts' own legend has no hover).
+const HoverLegend = ({
+  items,
+  onHover,
+  column,
+}: {
+  items: LegendItem[];
+  onHover: (index: number | null) => void;
+  column?: boolean;
+}) => (
+  <Box
+    component="ul"
+    onMouseLeave={() => onHover(null)}
+    sx={{
+      display: "flex",
+      flexDirection: column ? "column" : "row",
+      flexWrap: "wrap",
+      justifyContent: "center",
+      gap: column ? 0.5 : 1.5,
+      listStyle: "none",
+      p: 0,
+      m: 0,
+      mb: column ? 0 : 1,
+    }}
+  >
+    {items.map((item, index) => (
+      <Box
+        component="li"
+        key={item.id}
+        onMouseEnter={() => onHover(index)}
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 0.75,
+          px: 0.75,
+          py: 0.25,
+          borderRadius: 1,
+          fontSize: "0.8rem",
+          cursor: "default",
+          "&:hover": { bgcolor: "action.hover" },
+        }}
+      >
+        <Box sx={{ width: 12, height: 12, borderRadius: "3px", bgcolor: item.color, flexShrink: 0 }} />
+        <span>{item.label}</span>
+        {item.value !== undefined && (
+          <Box component="span" sx={{ fontWeight: 600, ml: "auto", pl: 1 }}>
+            {item.value}
+          </Box>
+        )}
+      </Box>
+    ))}
+  </Box>
+);
+
+const LinePanelChart = ({
+  panel,
+  line,
+  colors,
+  timeFormat,
+}: {
+  panel: LinePanel;
+  line: LineData;
+  colors: string[];
+  timeFormat: (date: Date) => string;
+}) => {
+  const locale = useLocale();
+  const theme = useTheme();
+  const [highlighted, setHighlighted] = useState<string | null>(null);
+  const raw = formatter(panel.unit, locale);
+  const format = panel.mirror ? (v: number | null) => (v == null ? raw(v) : raw(Math.abs(v))) : raw;
+  const ids = line.curves.map((_, index) => `${panel.key}-${index}`);
+  return (
+    <>
+      {line.curves.length > 1 && (
+        <HoverLegend
+          items={line.curves.map((curve, index) => ({ id: ids[index], label: curve.label, color: colors[index] }))}
+          onHover={index => setHighlighted(index === null ? null : ids[index])}
+        />
+      )}
+      <LineChart
+        height={line.curves.length > 1 ? 220 : 240}
+        hideLegend
+        highlightedItem={highlighted ? { seriesId: highlighted } : null}
+        onHighlightChange={item => setHighlighted(item ? String(item.seriesId) : null)}
+        xAxis={[{ data: line.times, scaleType: "time", valueFormatter: timeFormat }]}
+        yAxis={[
+          {
+            valueFormatter: (v: number) => format(v),
+            width: 72,
+            ...(panel.unit === "count" && { tickMinStep: 1 }),
+            ...yDomain(line.curves, panel),
+          },
+        ]}
+        series={line.curves.map((curve, index) => ({
+          id: ids[index],
+          data: curve.data,
+          label: curve.label,
+          color: colors[index],
+          area: true,
+          showMark: false,
+          highlightScope: { highlight: "series", fade: "global" },
+          valueFormatter: (v: number | null) => format(v),
+        }))}
+        grid={{ horizontal: true }}
+        sx={{ [`& .${lineClasses.area}`]: { fillOpacity: 0.15 } }}
+      >
+        {panel.threshold !== undefined && (
+          <ChartsReferenceLine
+            y={panel.threshold}
+            label={format(panel.threshold)}
+            labelAlign="end"
+            lineStyle={{ stroke: theme.palette.error.main, strokeDasharray: "6 4" }}
+            labelStyle={{ fill: theme.palette.error.main, fontSize: 11 }}
+          />
+        )}
+      </LineChart>
+    </>
+  );
+};
+
+const PiePanelChart = ({ bars, colors }: { bars: { label: string; value: number }[]; colors: string[] }) => {
+  const locale = useLocale();
+  const count = formatter("count", locale);
+  const [highlighted, setHighlighted] = useState<number | null>(null);
+  const total = bars.reduce((sum, b) => sum + b.value, 0);
+  const percent = (value: number) => `${Math.round((value / total) * 100)} %`;
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+      <Box sx={{ flex: 1, minWidth: 140 }}>
+        <PieChart
+          height={200}
+          hideLegend
+          highlightedItem={highlighted === null ? null : { seriesId: "parts", dataIndex: highlighted }}
+          onHighlightChange={item => setHighlighted(item?.dataIndex ?? null)}
+          series={[
+            {
+              id: "parts",
+              data: bars.map((b, index) => ({ id: b.label, label: b.label, value: b.value, color: colors[index] })),
+              innerRadius: 0,
+              paddingAngle: 1,
+              cornerRadius: 4,
+              highlightScope: { highlight: "item", fade: "global" },
+              arcLabel: item => percent(item.value),
+              arcLabelMinAngle: 20,
+              valueFormatter: item => `${count(item.value)} (${percent(item.value)})`,
+            },
+          ]}
+        />
+      </Box>
+      <HoverLegend
+        column
+        items={bars.map((b, index) => ({ id: b.label, label: b.label, color: colors[index], value: count(b.value) }))}
+        onHover={setHighlighted}
+      />
+    </Box>
+  );
+};
 
 type Loaded = {
   lines: Record<string, LineData>;
@@ -360,50 +530,11 @@ export const DashboardChartsPage = () => {
 
           {LINE_PANELS.map(panel => {
             const line = data?.lines[panel.key];
-            const raw = formatter(panel.unit, locale);
-            const format = panel.mirror ? (v: number | null) => (v == null ? raw(v) : raw(Math.abs(v))) : raw;
-            const highest = Math.max(0, ...(line?.curves.flatMap(c => c.data.map(v => Math.abs(v ?? 0))) ?? []));
-            const peak = panel.mirror ? 1.2 * Math.max(1, highest) : undefined;
-            const top = panel.max !== undefined ? Math.max(panel.max, 1.1 * highest) : undefined;
-            const brand = theme.palette.mode === "dark" ? WATCHA_ACCENT : WATCHA_ACCENT_TEXT;
-            const curveColor = (index: number) => (panel.brand ? (index === 0 ? brand : colors[index]) : colors[index]);
             return (
               <Grid key={panel.key} size={{ xs: 12, lg: 6 }}>
                 <ChartCard title={translate(`watcha.dashboard.panels.${panel.key}`)} loading={loading}>
                   {line && line.times.length ? (
-                    <LineChart
-                      height={240}
-                      hideLegend={line.curves.length < 2}
-                      xAxis={[{ data: line.times, scaleType: "time", valueFormatter: timeFormat }]}
-                      yAxis={[
-                        {
-                          valueFormatter: (v: number) => format(v),
-                          width: 72,
-                          ...(peak !== undefined && { min: -peak, max: peak }),
-                          ...(top !== undefined && { min: 0, max: top }),
-                        },
-                      ]}
-                      series={line.curves.map((curve, index) => ({
-                        data: curve.data,
-                        label: curve.label,
-                        color: curveColor(index),
-                        area: panel.area,
-                        showMark: false,
-                        valueFormatter: (v: number | null) => format(v),
-                      }))}
-                      grid={{ horizontal: true }}
-                      sx={{ [`& .${lineClasses.area}`]: { fillOpacity: 0.15 } }}
-                    >
-                      {panel.threshold !== undefined && (
-                        <ChartsReferenceLine
-                          y={panel.threshold}
-                          label={format(panel.threshold)}
-                          labelAlign="end"
-                          lineStyle={{ stroke: theme.palette.error.main, strokeDasharray: "6 4" }}
-                          labelStyle={{ fill: theme.palette.error.main, fontSize: 11 }}
-                        />
-                      )}
-                    </LineChart>
+                    <LinePanelChart panel={panel} line={line} colors={colors} timeFormat={timeFormat} />
                   ) : (
                     <Typography color="text.secondary">{translate("watcha.dashboard.charts.no_data")}</Typography>
                   )}
@@ -414,30 +545,11 @@ export const DashboardChartsPage = () => {
 
           {BAR_PANELS.map(panel => {
             const bars = data?.bars[panel.key] ?? [];
-            const total = bars.reduce((sum, b) => sum + b.value, 0);
             return (
               <Grid key={panel.key} size={{ xs: 12, md: 4 }}>
                 <ChartCard title={translate(`watcha.dashboard.panels.${panel.key}`)} loading={loading}>
-                  {total > 0 ? (
-                    <PieChart
-                      height={200}
-                      series={[
-                        {
-                          data: bars.map((b, index) => ({
-                            id: b.label,
-                            label: b.label,
-                            value: b.value,
-                            color: colors[index],
-                          })),
-                          innerRadius: 0,
-                          paddingAngle: 1,
-                          cornerRadius: 4,
-                          arcLabel: item => `${Math.round((item.value / total) * 100)} %`,
-                          arcLabelMinAngle: 20,
-                          valueFormatter: item => `${count(item.value)} (${Math.round((item.value / total) * 100)} %)`,
-                        },
-                      ]}
-                    />
+                  {bars.some(b => b.value > 0) ? (
+                    <PiePanelChart bars={bars} colors={colors} />
                   ) : (
                     <Typography color="text.secondary">{translate("watcha.dashboard.charts.no_data")}</Typography>
                   )}
