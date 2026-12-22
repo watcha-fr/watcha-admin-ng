@@ -147,16 +147,10 @@ const USER_LIST_COLUMNS = {
 };
 // +watcha
 
-export const UserList = (props: ListProps) => (
-  <List
-    {...props}
-    filters={userFilters}
-    exporter={watchaUserExporter} // watcha+ e-mail, domaine et salons
-    filterDefaultValues={{ partners: true, deactivated: false, locked: false }}
-    sort={{ field: "name", order: "ASC" }}
-    actions={<UserListActions />}
-    pagination={<UserPagination />}
-  >
+// watcha+ une colonne n'apparaît que si son interrupteur « Afficher » est activé : sinon elle ne contiendrait que des « non »
+const UserDataTable = () => {
+  const { filterValues = {} } = useListContext();
+  return (
     <DataTable
       bulkActionButtons={<UserBulkActionButtons />}
       rowClick="edit"
@@ -168,13 +162,19 @@ export const UserList = (props: ListProps) => (
       <DataTable.Col source="id" />
       <DataTable.Col source="displayname" />
       {/* watcha! Partenaire à la place de Visiteur (pas d'invités sur Watcha) */}
-      <DataTable.Col source="is_partner" label="watcha.users.fields.partner" disableSort>
-        <PartnerField />
-      </DataTable.Col>
+      {filterValues.partners !== false && (
+        <DataTable.Col source="is_partner" label="watcha.users.fields.partner" disableSort>
+          <PartnerField />
+        </DataTable.Col>
+      )}
       <DataTable.Col source="admin" field={BooleanField} />
       {/* watcha! même vocabulaire que la fiche */}
-      <DataTable.Col source="locked" field={BooleanField} label="watcha.users.fields.disabled" />
-      <DataTable.Col source="deactivated" field={BooleanField} label="watcha.users.fields.deleted" />
+      {filterValues.locked && (
+        <DataTable.Col source="locked" field={BooleanField} label="watcha.users.fields.disabled" />
+      )}
+      {filterValues.deactivated && (
+        <DataTable.Col source="deactivated" field={BooleanField} label="watcha.users.fields.deleted" />
+      )}
       {/* watcha! colonne « Effacé » retirée : Synapse ne trie pas sur erased (400) */}
       <DataTable.Col source="creation_ts" label="resources.users.fields.creation_ts_ms">
         <DateField source="creation_ts" showTime options={DATE_FORMAT} />
@@ -184,6 +184,22 @@ export const UserList = (props: ListProps) => (
         <DateField source="last_seen_ts" showTime options={DATE_FORMAT} emptyText="watcha.users.never_seen" />
       </DataTable.Col>
     </DataTable>
+  );
+};
+// +watcha
+
+export const UserList = (props: ListProps) => (
+  <List
+    {...props}
+    filters={userFilters}
+    exporter={watchaUserExporter} // watcha+ e-mail, domaine et salons
+    sx={{ "& .RaList-actions, & .RaList-actions form": { alignItems: "center" } }} // watcha+ filtres et boutons centrés
+    filterDefaultValues={{ partners: true, deactivated: false, locked: false }}
+    sort={{ field: "name", order: "ASC" }}
+    actions={<UserListActions />}
+    pagination={<UserPagination />}
+  >
+    <UserDataTable />
   </List>
 );
 
