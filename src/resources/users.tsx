@@ -88,7 +88,7 @@ const UserPagination = () => <Pagination rowsPerPageOptions={[10, 25, 50, 100, 5
 
 const userFilters = [
   <SearchInput source="name" alwaysOn />,
-  <BooleanInput source="guests" alwaysOn />,
+  <BooleanInput label="watcha.users.filters.show_partners" source="partners" alwaysOn />, // watcha! remplace guests
   // watcha! vocabulaire de la fiche : locked = « Désactivé », deactivated = compte supprimé
   <BooleanInput label="watcha.users.filters.show_disabled" source="locked" alwaysOn />,
   <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" alwaysOn />,
@@ -116,7 +116,7 @@ export const UserList = (props: ListProps) => (
   <List
     {...props}
     filters={userFilters}
-    filterDefaultValues={{ guests: true, deactivated: false, locked: false }}
+    filterDefaultValues={{ partners: true, deactivated: false, locked: false }}
     sort={{ field: "name", order: "ASC" }}
     actions={<UserListActions />}
     pagination={<UserPagination />}

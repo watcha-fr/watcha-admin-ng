@@ -19,7 +19,11 @@ export const watchaMessages = {
           deleted: "Deleted",
           partner: "Partner",
         },
-        filters: { show_disabled: "Show disabled users", show_deleted: "Show deleted accounts" },
+        filters: {
+          show_partners: "Show partners",
+          show_disabled: "Show disabled users",
+          show_deleted: "Show deleted accounts",
+        },
         danger_zone: "Sensitive setting",
         helper: {
           optional_id:
@@ -174,6 +178,7 @@ export const watchaMessages = {
           partner: "Partenaire",
         },
         filters: {
+          show_partners: "Afficher les partenaires",
           show_disabled: "Afficher les utilisateurs désactivés",
           show_deleted: "Afficher les comptes supprimés",
         },
