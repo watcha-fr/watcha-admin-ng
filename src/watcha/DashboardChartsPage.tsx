@@ -177,7 +177,7 @@ const ChartCard = ({ title, loading, children }: { title: string; loading: boole
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
         {title}
       </Typography>
-      {loading ? <Skeleton variant="rectangular" height={240} /> : children}
+      {loading ? <Skeleton variant="rectangular" height={320} /> : children}
     </CardContent>
   </Card>
 );
@@ -295,7 +295,8 @@ const LinePanelChart = ({
         />
       )}
       <LineChart
-        height={line.curves.length > 1 ? 220 : 240}
+        height={line.curves.length > 1 ? 290 : 320}
+        margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
         hideLegend
         highlightedItem={highlighted ? { seriesId: highlighted } : null}
         onHighlightChange={item => setHighlighted(item ? String(item.seriesId) : null)}
@@ -337,16 +338,19 @@ const LinePanelChart = ({
 
 const PiePanelChart = ({ bars, colors }: { bars: { label: string; value: number }[]; colors: string[] }) => {
   const locale = useLocale();
+  const translate = useTranslate();
   const count = formatter("count", locale);
   const [highlighted, setHighlighted] = useState<number | null>(null);
   const total = bars.reduce((sum, b) => sum + b.value, 0);
   const percent = (value: number) => `${Math.round((value / total) * 100)} %`;
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-      <Box sx={{ flex: 1, minWidth: 140 }}>
+      <Box sx={{ flex: 1, minWidth: 180 }}>
         <PieChart
-          height={200}
+          height={260}
+          margin={0}
           hideLegend
+          sx={{ "& .MuiPieChart-arcLabel": { fill: "#fff", fontWeight: 600 } }}
           highlightedItem={highlighted === null ? null : { seriesId: "parts", dataIndex: highlighted }}
           onHighlightChange={item => setHighlighted(item?.dataIndex ?? null)}
           series={[
@@ -364,11 +368,30 @@ const PiePanelChart = ({ bars, colors }: { bars: { label: string; value: number 
           ]}
         />
       </Box>
-      <HoverLegend
-        column
-        items={bars.map((b, index) => ({ id: b.label, label: b.label, color: colors[index], value: count(b.value) }))}
-        onHover={setHighlighted}
-      />
+      <Box>
+        <HoverLegend
+          column
+          items={bars.map((b, index) => ({ id: b.label, label: b.label, color: colors[index], value: count(b.value) }))}
+          onHover={setHighlighted}
+        />
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            gap: 1,
+            mt: 0.5,
+            pt: 0.5,
+            px: 0.75,
+            borderTop: 1,
+            borderColor: "divider",
+            fontSize: "0.8rem",
+            fontWeight: 600,
+          }}
+        >
+          <span>{translate("watcha.dashboard.charts.total")}</span>
+          <span>{count(total)}</span>
+        </Box>
+      </Box>
     </Box>
   );
 };

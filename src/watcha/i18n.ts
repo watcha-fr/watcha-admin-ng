@@ -128,6 +128,7 @@ export const watchaMessages = {
           public_spaces: "Public spaces",
           private_spaces: "Private spaces",
           others: "Others",
+          total: "Total",
           no_data: "No data over this period.",
           unavailable:
             "This instance's Grafana cannot be read by the console (unreachable, or not open to anonymous reading).",
@@ -336,6 +337,7 @@ export const watchaMessages = {
           public_spaces: "Espaces publics",
           private_spaces: "Espaces privés",
           others: "Autres",
+          total: "Total",
           no_data: "Pas de données sur cette période.",
           unavailable:
             "Le Grafana de cette instance n'est pas lisible par la console (injoignable, ou fermé à la lecture anonyme).",
