@@ -3,7 +3,7 @@ import { defaultDarkTheme, defaultLightTheme, RaThemeOptions } from "react-admin
 
 // Watcha colours, taken from the Element "watcha" theme: turquoise accent hsl(180, 100%, 35%) and #15191e.
 export const WATCHA_ACCENT = "#00b3b3";
-const WATCHA_ACCENT_TEXT = "#007a7a";
+export const WATCHA_ACCENT_TEXT = "#007a7a";
 export const WATCHA_DARK = "#15191e";
 const WATCHA_DARK_PAPER = "#1d2329";
 const WATCHA_DARK_SIDEBAR = "#0e1114";

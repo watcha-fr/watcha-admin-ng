@@ -5,10 +5,12 @@ import ErrorIcon from "@mui/icons-material/Error";
 import { Alert, Box, Card, CardContent, Grid, MenuItem, Skeleton, TextField, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { PieChart } from "@mui/x-charts/PieChart";
-import { LineChart } from "@mui/x-charts/LineChart";
+import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
+import { LineChart, lineClasses } from "@mui/x-charts/LineChart";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslate } from "react-admin";
 
+import { WATCHA_ACCENT, WATCHA_ACCENT_TEXT } from "./theme";
 import { WatchaPage } from "./WatchaPage";
 import { Prometheus, Series, connectPrometheus, lastValue, rateWindow, stepFor } from "./prometheus";
 
@@ -32,12 +34,27 @@ type Unit = "count" | "percent" | "bytes" | "bytes_per_second";
 type Query = { expr: string; label?: string; negate?: boolean; legend?: (metric: Record<string, string>) => string };
 
 // mirror : axe symétrique, zéro au centre, valeurs affichées sans signe
-type LinePanel = { key: string; unit: Unit; mirror?: boolean; queries: (instance: string, window: string) => Query[] };
+// max : haut d'axe minimal (élargi si une courbe dépasse) ; threshold : seuil en rouge ; area : dessous rempli ;
+// brand : première courbe en turquoise Watcha
+type LinePanel = {
+  key: string;
+  unit: Unit;
+  mirror?: boolean;
+  max?: number;
+  threshold?: number;
+  area?: boolean;
+  brand?: boolean;
+  queries: (instance: string, window: string) => Query[];
+};
 
 const LINE_PANELS: LinePanel[] = [
   {
     key: "cpu",
     unit: "percent",
+    max: 1.5,
+    threshold: 1,
+    area: true,
+    brand: true,
     queries: (i, w) => [
       {
         expr: `rate(process_cpu_seconds_total{instance="${i}"}[${w}])`,
@@ -345,9 +362,11 @@ export const DashboardChartsPage = () => {
             const line = data?.lines[panel.key];
             const raw = formatter(panel.unit, locale);
             const format = panel.mirror ? (v: number | null) => (v == null ? raw(v) : raw(Math.abs(v))) : raw;
-            const peak = panel.mirror
-              ? 1.2 * Math.max(1, ...(line?.curves.flatMap(c => c.data.map(v => Math.abs(v ?? 0))) ?? []))
-              : undefined;
+            const highest = Math.max(0, ...(line?.curves.flatMap(c => c.data.map(v => Math.abs(v ?? 0))) ?? []));
+            const peak = panel.mirror ? 1.2 * Math.max(1, highest) : undefined;
+            const top = panel.max !== undefined ? Math.max(panel.max, 1.1 * highest) : undefined;
+            const brand = theme.palette.mode === "dark" ? WATCHA_ACCENT : WATCHA_ACCENT_TEXT;
+            const curveColor = (index: number) => (panel.brand ? (index === 0 ? brand : colors[index]) : colors[index]);
             return (
               <Grid key={panel.key} size={{ xs: 12, lg: 6 }}>
                 <ChartCard title={translate(`watcha.dashboard.panels.${panel.key}`)} loading={loading}>
@@ -361,17 +380,30 @@ export const DashboardChartsPage = () => {
                           valueFormatter: (v: number) => format(v),
                           width: 72,
                           ...(peak !== undefined && { min: -peak, max: peak }),
+                          ...(top !== undefined && { min: 0, max: top }),
                         },
                       ]}
                       series={line.curves.map((curve, index) => ({
                         data: curve.data,
                         label: curve.label,
-                        color: colors[index],
+                        color: curveColor(index),
+                        area: panel.area,
                         showMark: false,
                         valueFormatter: (v: number | null) => format(v),
                       }))}
                       grid={{ horizontal: true }}
-                    />
+                      sx={{ [`& .${lineClasses.area}`]: { fillOpacity: 0.15 } }}
+                    >
+                      {panel.threshold !== undefined && (
+                        <ChartsReferenceLine
+                          y={panel.threshold}
+                          label={format(panel.threshold)}
+                          labelAlign="end"
+                          lineStyle={{ stroke: theme.palette.error.main, strokeDasharray: "6 4" }}
+                          labelStyle={{ fill: theme.palette.error.main, fontSize: 11 }}
+                        />
+                      )}
+                    </LineChart>
                   ) : (
                     <Typography color="text.secondary">{translate("watcha.dashboard.charts.no_data")}</Typography>
                   )}
