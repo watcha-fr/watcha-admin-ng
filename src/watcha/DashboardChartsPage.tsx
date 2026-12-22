@@ -34,11 +34,13 @@ type Unit = "count" | "percent" | "bytes" | "bytes_per_second";
 type Query = { expr: string; label?: string; negate?: boolean; legend?: (metric: Record<string, string>) => string };
 
 // mirror : axe symétrique, zéro au centre, valeurs affichées sans signe
-// max : haut d'axe minimal (élargi si une courbe dépasse) ; threshold : seuil en rouge
+// max : haut d'axe minimal (élargi si une courbe dépasse) ; threshold : seuil en rouge ;
+// hideZero : courbes toujours nulles retirées (types de partage inutilisés, comme Talk)
 type LinePanel = {
   key: string;
   unit: Unit;
   mirror?: boolean;
+  hideZero?: boolean;
   max?: number;
   threshold?: number;
   queries: (instance: string, window: string) => Query[];
@@ -84,11 +86,20 @@ const LINE_PANELS: LinePanel[] = [
   {
     key: "share_type",
     unit: "count",
-    // « link » compte tous les liens publics, « authlink » ceux protégés par mot de passe : on garde des parts disjointes
-    queries: () => [
+    hideZero: true,
+    // « link » compte tous les liens publics, « authlink » ceux protégés par mot de passe : on garde des parts disjointes.
+    // Les partages de groupe se séparent en salons Watcha / groupes ordinaires quand Synapse les publie
+    // (synapse_nextcloud_group_shares, compté par le connecteur), sinon le total de Nextcloud.
+    queries: i => [
       {
-        expr: 'sum by (type) (nextcloud_shares_total{type!="link"})',
+        expr: 'sum by (type) (nextcloud_shares_total{type!~"link|group"})',
         legend: m => `watcha.dashboard.charts.shares.${m.type}`,
+      },
+      {
+        expr:
+          `sum by (kind) (synapse_nextcloud_group_shares{instance="${i}"})` +
+          ' or on() label_replace(sum(nextcloud_shares_total{type="group"}), "kind", "group", "", "")',
+        legend: m => `watcha.dashboard.charts.shares.${m.kind === "room" ? "watcha_room" : "group"}`,
       },
       {
         expr: 'sum(nextcloud_shares_total{type="link"}) - sum(nextcloud_shares_total{type="authlink"})',
@@ -445,7 +456,9 @@ const loadAll = async (
           }));
         })
       );
-      return [panel.key, toLineData(results.flat(), others)] as const;
+      const series = results.flat();
+      const shown = panel.hideZero ? series.filter(s => s.values.some(([, v]) => Number(v) !== 0)) : series;
+      return [panel.key, toLineData(shown, others)] as const;
     })
   );
 

@@ -125,6 +125,7 @@ export const watchaMessages = {
           shares: {
             user: "With a user",
             group: "With a group",
+            watcha_room: "With a Watcha room",
             openlink: "Public link",
             authlink: "Password-protected link",
             mail: "By email",
@@ -346,6 +347,7 @@ export const watchaMessages = {
           shares: {
             user: "Avec un utilisateur",
             group: "Avec un groupe",
+            watcha_room: "Avec un salon Watcha",
             openlink: "Lien public",
             authlink: "Lien protégé par mot de passe",
             mail: "Par e-mail",
