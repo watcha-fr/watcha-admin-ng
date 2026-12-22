@@ -22,7 +22,9 @@ const {
   dataTableColMock: vi.fn((props: any) => <span data-testid="data-table-col">{props.source ?? props.label}</span>),
   deleteButtonMock: vi.fn((props: any) => <div data-testid="delete-button">{props.confirmTitle}</div>),
   exportButtonMock: vi.fn(() => <span>export-button</span>),
-  functionFieldMock: vi.fn(({ render }: any) => <span data-testid="function-field">{render({ canonical_alias: "#room:example.com" })}</span>),
+  functionFieldMock: vi.fn(({ render }: any) => (
+    <span data-testid="function-field">{render({ canonical_alias: "#room:example.com" })}</span>
+  )),
   referenceFieldMock: vi.fn(({ children }: any) => <div>{children}</div>),
   referenceManyFieldMock: vi.fn(({ children }: any) => <div>{children}</div>),
   roomDirectoryBulkPublishButtonMock: vi.fn(() => <span>bulk-publish</span>),
@@ -53,6 +55,13 @@ vi.mock("../watcha/RoomAdmin", () => ({
 // watcha+
 vi.mock("../watcha/RoomOverview", () => ({
   WatchaRoomOverview: () => <span>room-overview</span>,
+}));
+// +watcha
+
+// watcha+
+vi.mock("../watcha/RoomName", () => ({
+  RoomNameCell: ({ room }: any) => <>{room?.name || room?.canonical_alias || room?.id}</>,
+  useRoomName: (room: any) => (room ? room.name || room.canonical_alias || room.id : ""),
 }));
 // +watcha
 
@@ -186,15 +195,15 @@ describe("rooms resource", () => {
     render(<RoomShow />);
 
     expect(screen.getByText("publish-room")).toBeTruthy();
-    expect(screen.getByText("resources.rooms.name !room:example.com")).toBeTruthy();
+    expect(screen.getByText("resources.rooms.name #room:example.com")).toBeTruthy(); // watcha! alias avant identifiant
     expect(screen.getAllByTestId("data-table")[0].getAttribute("data-row-click")).toBe("/users/!room:example.com/edit");
   });
 
   it("uses the best available room label for record representation", () => {
     expect(resource.recordRepresentation?.({ name: "Lobby", id: "!room:example.com" } as never)).toBe("Lobby");
-    expect(resource.recordRepresentation?.({ canonical_alias: "#room:example.com", id: "!room:example.com" } as never)).toBe(
-      "#room:example.com"
-    );
+    expect(
+      resource.recordRepresentation?.({ canonical_alias: "#room:example.com", id: "!room:example.com" } as never)
+    ).toBe("#room:example.com");
     expect(resource.recordRepresentation?.({ id: "!room:example.com" } as never)).toBe("!room:example.com");
   });
 });

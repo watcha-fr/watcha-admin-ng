@@ -7,6 +7,7 @@ import { ReactNode } from "react";
 import { ReferenceField, TextField, useRecordContext, useTranslate } from "react-admin";
 
 import AvatarField from "../components/AvatarField";
+import { DirectChip, useRoomLabel, useRoomName } from "./RoomName";
 
 const Item = ({ label, children }: { label: string; children: ReactNode }) => {
   const translate = useTranslate();
@@ -39,6 +40,8 @@ const Panel = ({ title, children }: { title: string; children: ReactNode }) => {
 export const WatchaRoomOverview = () => {
   const translate = useTranslate();
   const record = useRecordContext();
+  const name = useRoomName(record);
+  const direct = useRoomLabel(record)?.direct;
   if (!record) return null;
 
   const enumLabel = (field: string) =>
@@ -52,7 +55,7 @@ export const WatchaRoomOverview = () => {
         <AvatarField source="avatar_src" record={avatarRecord} sx={{ height: 96, width: 96 }} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="h6" sx={{ wordBreak: "break-word" }}>
-            {record.name || record.canonical_alias || record.room_id}
+            {name}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ wordBreak: "break-all" }}>
             {record.room_id}
@@ -68,12 +71,16 @@ export const WatchaRoomOverview = () => {
             </Typography>
           )}
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 1 }}>
-            <Chip
-              size="small"
-              variant="outlined"
-              icon={isSpace ? <GroupWorkIcon fontSize="small" /> : <MeetingRoomIcon fontSize="small" />}
-              label={translate(isSpace ? "watcha.rooms.space" : "watcha.rooms.room")}
-            />
+            {direct ? (
+              <DirectChip room={record} />
+            ) : (
+              <Chip
+                size="small"
+                variant="outlined"
+                icon={isSpace ? <GroupWorkIcon fontSize="small" /> : <MeetingRoomIcon fontSize="small" />}
+                label={translate(isSpace ? "watcha.rooms.space" : "watcha.rooms.room")}
+              />
+            )}
             <Chip
               size="small"
               variant="outlined"

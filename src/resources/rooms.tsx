@@ -43,6 +43,7 @@ import {
 } from "./room_directory";
 import { MakeRoomAdminButton, RoomAdminField, RoomAdminsProvider } from "../watcha/RoomAdmin"; // watcha+
 import { WatchaRoomOverview } from "../watcha/RoomOverview"; // watcha+
+import { RoomNameCell, useRoomName } from "../watcha/RoomName"; // watcha+
 
 const RoomPagination = () => <Pagination rowsPerPageOptions={[10, 25, 50, 100, 500, 1000]} />;
 // watcha! le nom, l'alias ou l'identifiant (« ! » facultatif, cf. normalizeRoomSearch)
@@ -55,7 +56,7 @@ const roomFilters = [<RoomSearchInput source="search_term" alwaysOn />];
 const RoomTitle = () => {
   const record = useRecordContext();
   const translate = useTranslate();
-  const name = record ? record.name || record.id : "";
+  const name = useRoomName(record); // watcha!
 
   return (
     <span>
@@ -202,7 +203,7 @@ export const RoomList = (props: ListProps) => {
           />
         </DataTable.Col>
         <DataTable.Col label="resources.rooms.fields.name">
-          <FunctionField render={record => record.name || record.canonical_alias || record.id} />
+          <FunctionField render={record => <RoomNameCell room={record} />} />
         </DataTable.Col>
         {/* watcha+ identifiant, pour le retrouver ou le copier ; Synapse ne trie pas dessus */}
         <DataTable.Col
