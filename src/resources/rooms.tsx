@@ -41,6 +41,7 @@ import {
   RoomDirectoryPublishButton,
   RoomDirectoryUnpublishButton,
 } from "./room_directory";
+import { MakeRoomAdminButton, RoomAdminField, RoomAdminsProvider } from "../watcha/RoomAdmin"; // watcha+
 import { WatchaRoomOverview } from "../watcha/RoomOverview"; // watcha+
 
 const RoomPagination = () => <Pagination rowsPerPageOptions={[10, 25, 50, 100, 500, 1000]} />;
@@ -65,6 +66,7 @@ const RoomShowActions = () => {
   return (
     <TopToolbar>
       {publishButton}
+      <MakeRoomAdminButton /> {/* watcha+ */}
       <DeleteButton
         mutationMode="pessimistic"
         confirmTitle="resources.rooms.action.erase.title"
@@ -87,16 +89,23 @@ export const RoomShow = (props: ShowProps) => {
         </Tab>
 
         <Tab label="synapseadmin.rooms.tabs.members" icon={<UserIcon />} path="members">
-          <ReferenceManyField reference="room_members" target="room_id" label={false}>
-            <DataTable rowClick={id => createPath({ resource: "users", id, type: "edit" })} bulkActionButtons={false}>
-              <DataTable.Col source="id" label="resources.users.fields.id" />
-              <DataTable.Col label="resources.users.fields.displayname">
-                <ReferenceField source="id" reference="users" link={false}>
-                  <TextField source="displayname" />
-                </ReferenceField>
-              </DataTable.Col>
-            </DataTable>
-          </ReferenceManyField>
+          <RoomAdminsProvider>
+            <ReferenceManyField reference="room_members" target="room_id" label={false}>
+              <DataTable rowClick={id => createPath({ resource: "users", id, type: "edit" })} bulkActionButtons={false}>
+                <DataTable.Col source="id" label="resources.users.fields.id" />
+                <DataTable.Col label="resources.users.fields.displayname">
+                  <ReferenceField source="id" reference="users" link={false}>
+                    <TextField source="displayname" />
+                  </ReferenceField>
+                </DataTable.Col>
+                {/* watcha+ */}
+                <DataTable.Col label="watcha.rooms.is_admin">
+                  <RoomAdminField />
+                </DataTable.Col>
+                {/* +watcha */}
+              </DataTable>
+            </ReferenceManyField>
+          </RoomAdminsProvider>
         </Tab>
 
         <Tab label={translate("resources.room_state.name", { smart_count: 2 })} icon={<EventIcon />} path="state">

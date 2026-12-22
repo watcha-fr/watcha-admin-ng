@@ -43,6 +43,14 @@ const {
 }));
 
 // watcha+
+vi.mock("../watcha/RoomAdmin", () => ({
+  MakeRoomAdminButton: () => <span>make-room-admin</span>,
+  RoomAdminField: () => <span>room-admin</span>,
+  RoomAdminsProvider: ({ children }: { children: import("react").ReactNode }) => <>{children}</>,
+}));
+// +watcha
+
+// watcha+
 vi.mock("../watcha/RoomOverview", () => ({
   WatchaRoomOverview: () => <span>room-overview</span>,
 }));

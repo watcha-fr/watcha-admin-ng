@@ -47,6 +47,14 @@ const {
   dataTableColMock: vi.fn(({ source, label }: any) => <span data-testid="data-table-col">{source}:{String(label ?? "")}</span>),
 }));
 
+// watcha+
+vi.mock("../watcha/RoomAdmin", () => ({
+  MakeRoomAdminButton: () => <span>make-room-admin</span>,
+  RoomAdminField: () => <span>room-admin</span>,
+  RoomAdminsProvider: ({ children }: { children: import("react").ReactNode }) => <>{children}</>,
+}));
+// +watcha
+
 vi.mock("../components/AvatarField", () => ({
   __esModule: true,
   default: () => <span>avatar-field</span>,

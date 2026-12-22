@@ -38,6 +38,19 @@ export const watchaMessages = {
         space: "Space",
         encrypted: "Encrypted",
         in_directory: "In the room directory",
+        is_admin: "Administrator",
+        make_admin: {
+          action: "Name an administrator",
+          title: "Name an administrator of %{room}",
+          helper: "The person joins the room if not a member yet, and gets the room's administration rights.",
+          user: "User",
+          type_more: "Type at least two characters",
+          no_match: "No matching user",
+          confirm: "Name administrator",
+          done: "Administrator named.",
+          no_local_admin: "No account of this server administers this room: Synapse cannot name anyone.",
+          error: "Naming the administrator failed.",
+        },
       },
       import: {
         mode_keycloak:
@@ -159,6 +172,20 @@ export const watchaMessages = {
         space: "Espace",
         encrypted: "Chiffré",
         in_directory: "Dans le répertoire des salons",
+        is_admin: "Administrateur",
+        make_admin: {
+          action: "Nommer administrateur",
+          title: "Nommer un administrateur de %{room}",
+          helper:
+            "La personne rejoint le salon si elle n'en est pas membre, et reçoit les droits d'administration du salon.",
+          user: "Utilisateur",
+          type_more: "Saisissez au moins deux caractères",
+          no_match: "Aucun utilisateur correspondant",
+          confirm: "Nommer administrateur",
+          done: "Administrateur nommé.",
+          no_local_admin: "Aucun compte de ce serveur n'administre ce salon : Synapse ne peut nommer personne.",
+          error: "La nomination a échoué.",
+        },
       },
       import: {
         mode_keycloak:

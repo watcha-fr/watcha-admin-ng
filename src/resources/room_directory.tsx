@@ -29,6 +29,7 @@ import {
 } from "react-admin";
 
 import AvatarField from "../components/AvatarField";
+import { MakeRoomAdminButton } from "../watcha/RoomAdmin"; // watcha+
 
 const RoomDirectoryPagination = () => <Pagination rowsPerPageOptions={[100, 500, 1000, 2000]} />;
 
@@ -160,6 +161,11 @@ export const RoomDirectoryList = () => {
           field={BooleanField}
           label="resources.room_directory.fields.guest_can_join"
         />
+        {/* watcha+ */}
+        <DataTable.Col disableSort>
+          <MakeRoomAdminButton />
+        </DataTable.Col>
+        {/* +watcha */}
       </DataTable>
     </List>
   );
