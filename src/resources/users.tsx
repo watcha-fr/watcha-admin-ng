@@ -102,16 +102,17 @@ const userFilters = [
   <BooleanInput label="watcha.users.filters.show_partners" source="partners" alwaysOn />, // watcha! remplace guests
   // watcha! vocabulaire de la fiche : locked = « Désactivé », deactivated = compte supprimé
   <BooleanInput label="watcha.users.filters.show_disabled" source="locked" alwaysOn />,
+  <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" alwaysOn />,
   // watcha+ comptes à relancer : jamais connectés ou plus vus depuis N jours
   <SelectInput
     label="watcha.users.filters.inactive_since"
     source="inactive_days"
     choices={INACTIVE_CHOICES}
     emptyText="watcha.users.filters.inactive_any"
+    sx={{ minWidth: 220 }}
     alwaysOn
   />,
   // +watcha
-  <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" alwaysOn />,
 ];
 
 // watcha+ confirmation explicite : Nextcloud et Keycloak sont supprimés aussi
@@ -137,8 +138,9 @@ const UserBulkActionButtons = () => (
 
 // watcha+ largeurs stables : sans ça, la table se recalcule sur le contenu de chaque page
 const USER_LIST_COLUMNS = {
-  "& th, & .column-id, & .column-creation_ts, & .column-last_seen_ts": { whiteSpace: "nowrap" },
-  "& td.column-displayname": { maxWidth: 320, overflowWrap: "anywhere" },
+  "& th, & .column-creation_ts, & .column-last_seen_ts": { whiteSpace: "nowrap" },
+  "& td.column-id": { maxWidth: 260, overflowWrap: "anywhere" },
+  "& td.column-displayname": { maxWidth: 260, overflowWrap: "anywhere" },
 };
 // +watcha
 
