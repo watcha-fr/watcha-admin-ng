@@ -23,6 +23,7 @@ import userMediaStats from "./resources/user_media_statistics";
 import users from "./resources/users";
 import authProvider from "./synapse/authProvider";
 import dataProvider from "./synapse/dataProvider";
+import { WatchaLayout } from "./watcha/Layout"; // watcha+
 import { watchaMessages } from "./watcha/i18n"; // watcha+
 import { watchaResources } from "./watcha/resources"; // watcha+
 import { watchaDarkTheme, watchaLightTheme } from "./watcha/theme"; // watcha+
@@ -66,6 +67,7 @@ const App = () => (
     i18nProvider={i18nProvider}
     queryClient={queryClient}
     title="Watcha" // watcha+
+    layout={WatchaLayout} // watcha+
     theme={watchaLightTheme} // watcha+
     darkTheme={watchaDarkTheme} // watcha+
   >
