@@ -264,7 +264,7 @@ const userResourceConfigs = {
       is_guest: !!user.is_guest,
       admin: !!user.admin,
       deactivated: !!user.deactivated,
-      creation_ts_ms: user.creation_ts * 1000,
+      creation_ts_ms: user.creation_ts < 1e12 ? user.creation_ts * 1000 : user.creation_ts, // watcha! Synapse récent renvoie déjà des ms
     }),
     data: "users",
     total: json => json.total,

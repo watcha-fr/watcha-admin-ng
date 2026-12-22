@@ -117,7 +117,10 @@ export const watchaMessages = {
       security: { name: "Extensions bloquées |||| Extensions bloquées" },
       account_history: { name: "Historique des comptes |||| Historique des comptes" },
       message_retention: { name: "Profondeur des messages |||| Profondeur des messages" },
-      users: { fields: { show_locked: "Afficher les utilisateurs verrouillés", erased: "Effacé" } },
+      users: {
+        fields: { show_locked: "Afficher les utilisateurs verrouillés", erased: "Effacé", user_type: "Type de compte" },
+        helper: { password: "Changer le mot de passe déconnecte la personne de toutes ses sessions." },
+      },
       destinations: { name: "Fédération" },
     },
     watcha: {
