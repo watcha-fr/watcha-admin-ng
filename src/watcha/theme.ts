@@ -14,7 +14,11 @@ const sidebar = (background: string, color: string) => ({
       root: {
         "& .RaSidebar-fixed, & .MuiPaper-root": { backgroundColor: background, color },
         // the fixed menu is 100vh - app bar: once the bar hides on scroll, the docked column fills the gap below it
-        "&.RaSidebar-docked, & .RaSidebar-docked": { height: "auto", alignSelf: "stretch", backgroundColor: background },
+        "&.RaSidebar-docked, & .RaSidebar-docked": {
+          height: "auto",
+          alignSelf: "stretch",
+          backgroundColor: background,
+        },
       },
     },
   },
