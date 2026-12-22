@@ -1,7 +1,7 @@
 // Version de Synapse en tête du menu de l'avatar (comme Ketesa).
 
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { Divider, ListItemIcon, ListItemText, MenuItem } from "@mui/material";
+import { ListItemIcon, ListItemText, MenuItem } from "@mui/material";
 import { useEffect, useState } from "react";
 import { AppBar, Logout, UserMenu } from "react-admin";
 
@@ -24,16 +24,14 @@ export const useSynapseVersion = () => {
 const SynapseVersionItem = () => {
   const version = useSynapseVersion();
   if (!version) return null;
+  // pas de fragment : MUI 9 exige que chaque MenuItem soit un enfant direct du menu
   return (
-    <>
-      <MenuItem dense sx={{ pointerEvents: "none" }}>
-        <ListItemIcon>
-          <InfoOutlinedIcon fontSize="small" />
-        </ListItemIcon>
-        <ListItemText primary={`Synapse ${version}`} />
-      </MenuItem>
-      <Divider sx={{ my: 0.5 }} />
-    </>
+    <MenuItem dense divider sx={{ pointerEvents: "none" }}>
+      <ListItemIcon>
+        <InfoOutlinedIcon fontSize="small" />
+      </ListItemIcon>
+      <ListItemText primary={`Synapse ${version}`} />
+    </MenuItem>
   );
 };
 
