@@ -81,6 +81,37 @@ describe("authProvider", () => {
   });
 
   describe("login with stale device_id", () => {
+    // watcha+
+    it("should check the admin status right after login", async () => {
+      fetchMock.once(
+        JSON.stringify({ home_server: "example.com", user_id: "@admin:example.com", access_token: "t", device_id: "d" })
+      );
+      fetchMock.once(JSON.stringify({ admin: true }));
+
+      await authProvider.login({ base_url: "http://example.com", username: "admin", password: "secret" });
+
+      expect(fetchMock.mock.calls[1][0]).toBe(
+        "http://example.com/_synapse/admin/v1/users/%40admin%3Aexample.com/admin"
+      );
+      expect(storage.getItem("access_token")).toBe("t");
+    });
+
+    it("should refuse an account that does not administer the server", async () => {
+      fetchMock.once(
+        JSON.stringify({ home_server: "example.com", user_id: "@user:example.com", access_token: "t", device_id: "d" })
+      );
+      fetchMock.once(JSON.stringify({ errcode: "M_FORBIDDEN", error: "You are not a server admin" }), { status: 403 });
+      fetchMock.once(JSON.stringify({}));
+
+      await expect(
+        authProvider.login({ base_url: "http://example.com", username: "user", password: "secret" })
+      ).rejects.toThrow("watcha.auth.not_admin");
+
+      expect(fetchMock.mock.calls[2][0]).toBe("http://example.com/_matrix/client/r0/logout");
+      expect(storage.getItem("access_token")).toBeNull();
+    });
+    // +watcha
+
     it("should retry login without device_id when the first attempt fails", async () => {
       // A stale device_id is present from a previous session that was
       // externally revoked (e.g. via Element "Remove Device").
@@ -105,8 +136,8 @@ describe("authProvider", () => {
         password: "secret",
       });
 
-      // The first call should include the stale device_id.
-      expect(fetch).toHaveBeenCalledTimes(2);
+      // The first call should include the stale device_id (a third call checks the admin status: watcha+).
+      expect(fetch).toHaveBeenCalledTimes(3);
       const firstBody = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
       expect(firstBody.device_id).toBe("REVOKED_DEVICE");
 

@@ -3,6 +3,7 @@
 import { ReactNode, useEffect } from "react";
 import { Layout } from "react-admin";
 
+import { WatchaMenu } from "./Menu";
 import { FOOTER_HEIGHT, SynapseVersionFooter } from "./ServerVersion";
 
 export const APP_TITLE = "Watcha";
@@ -32,7 +33,7 @@ const DocumentTitle = () => {
 };
 
 export const WatchaLayout = ({ children }: { children: ReactNode }) => (
-  <Layout sx={{ pb: `${FOOTER_HEIGHT}px` }}>
+  <Layout sx={{ pb: `${FOOTER_HEIGHT}px` }} menu={WatchaMenu}>
     {children}
     <DocumentTitle />
     <SynapseVersionFooter />

@@ -10,6 +10,18 @@ export const watchaMessages = {
       message_retention: { name: "Message depth |||| Message depth" },
     },
     watcha: {
+      auth: {
+        not_admin: "This account does not administer the server: the console is reserved for server administrators.",
+      },
+      support: {
+        title: "Support",
+        menu: "Support",
+        heading: "Watcha support",
+        description:
+          "Open a ticket or follow your requests on the Watcha support portal. It opens in a new tab and signs you in with this server's account.",
+        open: "Open the support portal",
+        unavailable: "No support portal is set up for this server.",
+      },
       users: {
         fields: {
           email: "Email address",
@@ -230,6 +242,18 @@ export const watchaMessages = {
       },
     },
     watcha: {
+      auth: {
+        not_admin: "Ce compte n'administre pas le serveur : la console est réservée aux administrateurs du serveur.",
+      },
+      support: {
+        title: "Support",
+        menu: "Support",
+        heading: "Support Watcha",
+        description:
+          "Ouvrez un ticket ou suivez vos demandes sur le portail de support Watcha. Il s'ouvre dans un nouvel onglet et vous connecte avec votre compte de ce serveur.",
+        open: "Ouvrir le portail de support",
+        unavailable: "Aucun portail de support n'est configuré pour ce serveur.",
+      },
       users: {
         fields: {
           email: "Adresse électronique",

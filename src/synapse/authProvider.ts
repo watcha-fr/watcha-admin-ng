@@ -1,4 +1,4 @@
-import { AuthProvider, Options } from "react-admin";
+import { AuthProvider, HttpError, Options } from "react-admin";
 
 import storage from "../storage";
 import { buildUrl, clearStoredAuth, fetchJson, fetchJsonWithAuth, normalizeBaseUrl, splitMxid } from "./synapse";
@@ -58,6 +58,40 @@ const buildLoginBody = (
     )
   );
 
+// watcha+
+/** Revoke the session server side when possible, and always forget it locally. */
+const endSession = async () => {
+  const access_token = storage.getItem("access_token");
+  const baseUrl = storage.getItem("base_url");
+
+  if (typeof access_token === "string" && baseUrl) {
+    try {
+      await fetchJsonWithAuth(buildUrl(baseUrl, "/_matrix/client/r0/logout"), { method: "POST" });
+    } finally {
+      clearStoredAuth();
+    }
+    return;
+  }
+
+  clearStoredAuth();
+};
+
+/**
+ * Any account gets a token, but Synapse then refuses it every admin call: say so at once rather than
+ * sending the person back to the login page without a word. Synapse stays the actual guard.
+ */
+const ensureServerAdmin = async (baseUrl: string, userId: string) => {
+  try {
+    await fetchJsonWithAuth(buildUrl(baseUrl, `/_synapse/admin/v1/users/${encodeURIComponent(userId)}/admin`));
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 403) {
+      await endSession().catch(() => undefined);
+      throw new Error("watcha.auth.not_admin");
+    }
+  }
+};
+// +watcha
+
 /** React-admin auth provider backed by Synapse password login and token-based SSO callbacks. */
 const authProvider: AuthProvider = {
   /** Exchange credentials for an access token and persist the resulting session locally. */
@@ -101,23 +135,11 @@ const authProvider: AuthProvider = {
     storage.setItem("user_id", json.user_id);
     storage.setItem("access_token", json.access_token);
     storage.setItem("device_id", json.device_id);
+
+    await ensureServerAdmin(normalizedBaseUrl, json.user_id); // watcha+
   },
   /** Revoke the server session when possible and always clear local auth state afterwards. */
-  logout: async () => {
-    const access_token = storage.getItem("access_token");
-    const baseUrl = storage.getItem("base_url");
-
-    if (typeof access_token === "string" && baseUrl) {
-      try {
-        await fetchJsonWithAuth(buildUrl(baseUrl, "/_matrix/client/r0/logout"), { method: "POST" });
-      } finally {
-        clearStoredAuth();
-      }
-      return;
-    }
-
-    clearStoredAuth();
-  },
+  logout: endSession, // watcha! partagé avec le refus des non-administrateurs
   /** Treat 401/403 responses as an expired or invalid session. */
   checkError: ({ status }: { status: number }) =>
     status === 401 || status === 403 ? Promise.reject() : Promise.resolve(),
