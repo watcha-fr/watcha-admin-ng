@@ -103,6 +103,13 @@ const UserBulkActionButtons = () => (
   </>
 );
 
+// watcha+ largeurs stables : sans ça, la table se recalcule sur le contenu de chaque page
+const USER_LIST_COLUMNS = {
+  "& th, & .column-id, & .column-creation_ts": { whiteSpace: "nowrap" },
+  "& td.column-displayname": { maxWidth: 320, overflowWrap: "anywhere" },
+};
+// +watcha
+
 export const UserList = (props: ListProps) => (
   <List
     {...props}
@@ -112,7 +119,11 @@ export const UserList = (props: ListProps) => (
     actions={<UserListActions />}
     pagination={<UserPagination />}
   >
-    <DataTable bulkActionButtons={<UserBulkActionButtons />} rowClick="edit">
+    <DataTable
+      bulkActionButtons={<UserBulkActionButtons />}
+      rowClick="edit"
+      sx={USER_LIST_COLUMNS} // watcha+
+    >
       <DataTable.Col source="avatar_src" label="resources.users.fields.avatar">
         <AvatarField source="avatar_src" sx={{ height: "40px", width: "40px" }} />
       </DataTable.Col>
