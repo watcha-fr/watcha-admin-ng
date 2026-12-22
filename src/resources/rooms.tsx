@@ -22,7 +22,7 @@ import {
   ReferenceManyField,
   ResourceProps,
   SearchInput,
-  SelectColumnsButton,
+  ColumnsButton,
   Show,
   ShowProps,
   Tab,
@@ -170,7 +170,8 @@ const RoomBulkActionButtons = () => (
 
 const RoomListActions = () => (
   <TopToolbar>
-    <SelectColumnsButton />
+    {/* watcha! le bouton du DataTable : SelectColumnsButton ne remplit que celui du Datagrid */}
+    <ColumnsButton />
     <ExportButton />
   </TopToolbar>
 );

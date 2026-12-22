@@ -126,7 +126,7 @@ vi.mock("react-admin", async importOriginal => {
     ReferenceField: referenceFieldMock,
     ReferenceManyField: referenceManyFieldMock,
     SearchInput: ({ source }: any) => <span>{source}</span>,
-    SelectColumnsButton: selectColumnsButtonMock,
+    ColumnsButton: selectColumnsButtonMock,
     SelectField: ({ source }: any) => <span>{source}</span>,
     Show: showMock,
     Tab: ({ children }: any) => <div>{children}</div>,

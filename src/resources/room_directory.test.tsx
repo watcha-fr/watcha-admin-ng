@@ -44,7 +44,11 @@ const {
   notifyMock: vi.fn(),
   refreshMock: vi.fn(),
   unselectAllMock: vi.fn(),
-  dataTableColMock: vi.fn(({ source, label }: any) => <span data-testid="data-table-col">{source}:{String(label ?? "")}</span>),
+  dataTableColMock: vi.fn(({ source, label }: any) => (
+    <span data-testid="data-table-col">
+      {source}:{String(label ?? "")}
+    </span>
+  )),
 }));
 
 // watcha+
@@ -113,7 +117,7 @@ vi.mock("react-admin", async importOriginal => {
     ),
     NumberField: () => <span>number-field</span>,
     Pagination: () => <span>pagination</span>,
-    SelectColumnsButton: selectColumnsButtonMock,
+    ColumnsButton: selectColumnsButtonMock,
     TextField: () => <span>text-field</span>,
     TopToolbar: ({ children }: any) => <div>{children}</div>,
     useCreate: () => [createMock, { isPending: false }],

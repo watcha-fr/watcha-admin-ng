@@ -14,7 +14,7 @@ import {
   NumberField,
   Pagination,
   ResourceProps,
-  SelectColumnsButton,
+  ColumnsButton,
   TextField,
   TopToolbar,
   useCreate,
@@ -128,7 +128,8 @@ export const RoomDirectoryPublishButton = (props: ButtonProps) => {
 
 const RoomDirectoryListActions = () => (
   <TopToolbar>
-    <SelectColumnsButton />
+    {/* watcha! le bouton du DataTable : SelectColumnsButton ne remplit que celui du Datagrid */}
+    <ColumnsButton />
     <ExportButton />
   </TopToolbar>
 );
