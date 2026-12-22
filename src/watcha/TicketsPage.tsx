@@ -75,7 +75,7 @@ const NewTicketDialog = ({ open, onClose }: { open: boolean; onClose: () => void
       setTitle("");
       setBody("");
       onClose();
-      navigate(`/support/tickets/${ticket.id}`);
+      navigate(`/tickets/${ticket.id}`);
     } catch (e) {
       notify(errorText(e, translate), { type: "error" });
     } finally {
@@ -156,7 +156,7 @@ export const TicketsPage = () => {
                 <TableRow
                   key={ticket.id}
                   hover
-                  onClick={() => navigate(`/support/tickets/${ticket.id}`)}
+                  onClick={() => navigate(`/tickets/${ticket.id}`)}
                   sx={{ cursor: "pointer" }}
                 >
                   <TableCell>{ticket.number}</TableCell>

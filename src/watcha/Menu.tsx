@@ -18,11 +18,7 @@ export const WatchaMenu = () => {
         <Menu.Item to="/support" primaryText={translate("watcha.support.menu")} leftIcon={<SupportAgentIcon />} />
       )}
       {hasTickets && (
-        <Menu.Item
-          to="/support/tickets"
-          primaryText={translate("watcha.tickets.menu")}
-          leftIcon={<ConfirmationNumberIcon />}
-        />
+        <Menu.Item to="/tickets" primaryText={translate("watcha.tickets.menu")} leftIcon={<ConfirmationNumberIcon />} />
       )}
     </Menu>
   );

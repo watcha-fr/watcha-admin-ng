@@ -50,7 +50,7 @@ export const TicketPage = () => {
       {ticket && data && (
         <Stack spacing={2} sx={{ maxWidth: 960 }}>
           <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
-            <Button component={Link} to="/support/tickets" startIcon={<ArrowBackIcon />}>
+            <Button component={Link} to="/tickets" startIcon={<ArrowBackIcon />}>
               {translate("watcha.tickets.back")}
             </Button>
             <TicketState state={ticket.state} />
@@ -82,46 +82,42 @@ export const TicketPage = () => {
           {data.articles.map(article => {
             const fromSupport = article.sender !== "Customer";
             return (
-              <Card
-                key={article.id}
-                variant="outlined"
-                sx={{
-                  ml: fromSupport ? 0 : { sm: 6 },
-                  mr: fromSupport ? { sm: 6 } : 0,
-                  borderLeft: 4,
-                  borderLeftColor: fromSupport ? "primary.main" : "divider",
-                }}
-              >
-                <CardContent>
-                  <Stack direction="row" sx={{ mb: 1, justifyContent: "space-between", gap: 1 }}>
-                    <Typography variant="subtitle2">
-                      {fromSupport
-                        ? article.from || translate("watcha.tickets.support_team")
-                        : translate("watcha.tickets.you")}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {formatDate(article.created_at)}
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                    {articleText(article)}
-                  </Typography>
-                  {article.attachments.length > 0 && (
-                    <Stack direction="row" sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}>
-                      {article.attachments.map(a => (
-                        <Chip
-                          key={a.filename}
-                          size="small"
-                          variant="outlined"
-                          icon={<AttachFileIcon />}
-                          label={a.filename}
-                          title={translate("watcha.tickets.attachment_in_zammad")}
-                        />
-                      ))}
+              <Box key={article.id} sx={{ pl: fromSupport ? 0 : { sm: 6 }, pr: fromSupport ? { sm: 6 } : 0 }}>
+                <Card
+                  variant="outlined"
+                  sx={{ borderLeft: 4, borderLeftColor: fromSupport ? "primary.main" : "divider" }}
+                >
+                  <CardContent>
+                    <Stack direction="row" sx={{ mb: 1, justifyContent: "space-between", gap: 1 }}>
+                      <Typography variant="subtitle2">
+                        {fromSupport
+                          ? article.from || translate("watcha.tickets.support_team")
+                          : translate("watcha.tickets.you")}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {formatDate(article.created_at)}
+                      </Typography>
                     </Stack>
-                  )}
-                </CardContent>
-              </Card>
+                    <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                      {articleText(article)}
+                    </Typography>
+                    {article.attachments.length > 0 && (
+                      <Stack direction="row" sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}>
+                        {article.attachments.map(a => (
+                          <Chip
+                            key={a.filename}
+                            size="small"
+                            variant="outlined"
+                            icon={<AttachFileIcon />}
+                            label={a.filename}
+                            title={translate("watcha.tickets.attachment_in_zammad")}
+                          />
+                        ))}
+                      </Stack>
+                    )}
+                  </CardContent>
+                </Card>
+              </Box>
             );
           })}
 

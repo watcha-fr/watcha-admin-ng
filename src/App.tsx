@@ -93,7 +93,7 @@ const App = () => (
         }
       />
       <Route
-        path="/support/tickets"
+        path="/tickets"
         element={
           <Authenticated>
             <TicketsPage />
@@ -101,7 +101,7 @@ const App = () => (
         }
       />
       <Route
-        path="/support/tickets/:id"
+        path="/tickets/:id"
         element={
           <Authenticated>
             <TicketPage />
