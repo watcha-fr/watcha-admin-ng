@@ -1,11 +1,11 @@
-// Version de Synapse en tête du menu de l'avatar (comme Ketesa).
+// Version de Synapse dans un pied de page discret, en bas de l'écran.
 
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import { useEffect, useState } from "react";
-import { AppBar, Logout, UserMenu } from "react-admin";
 
 import { watchaGet } from "./api";
+
+export const FOOTER_HEIGHT = 24;
 
 export const useSynapseVersion = () => {
   const [version, setVersion] = useState<string>();
@@ -21,39 +21,29 @@ export const useSynapseVersion = () => {
   return version;
 };
 
-const SynapseVersionItem = () => {
+export const SynapseVersionFooter = () => {
   const version = useSynapseVersion();
   if (!version) return null;
-  // pas de MenuItem : le menu de react-admin ne voit pas notre copie de MUI (MenuListContext manquant, page plantée)
   return (
     <Box
-      component="li"
-      role="none"
+      component="footer"
       sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 1.5,
+        position: "fixed",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: FOOTER_HEIGHT,
+        lineHeight: `${FOOTER_HEIGHT}px`,
         px: 2,
-        py: 1,
-        borderBottom: 1,
-        borderColor: "divider",
+        fontSize: "0.75rem",
         color: "text.secondary",
-        whiteSpace: "nowrap",
+        bgcolor: "background.default",
+        borderTop: 1,
+        borderColor: "divider",
+        zIndex: theme => theme.zIndex.appBar,
       }}
     >
-      <InfoOutlinedIcon fontSize="small" />
-      <Typography variant="body2">Synapse {version}</Typography>
+      Synapse {version}
     </Box>
   );
 };
-
-export const WatchaAppBar = () => (
-  <AppBar
-    userMenu={
-      <UserMenu>
-        <SynapseVersionItem />
-        <Logout />
-      </UserMenu>
-    }
-  />
-);

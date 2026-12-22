@@ -1,9 +1,9 @@
-// Default react-admin layout, plus the current page's title in the browser tab: "Watcha | Salons".
+// Default react-admin layout, plus the current page's title in the browser tab ("Watcha | Salons") and the Synapse version in a footer.
 
 import { ReactNode, useEffect } from "react";
 import { Layout } from "react-admin";
 
-import { WatchaAppBar } from "./ServerVersion";
+import { FOOTER_HEIGHT, SynapseVersionFooter } from "./ServerVersion";
 
 export const APP_TITLE = "Watcha";
 
@@ -32,8 +32,9 @@ const DocumentTitle = () => {
 };
 
 export const WatchaLayout = ({ children }: { children: ReactNode }) => (
-  <Layout appBar={WatchaAppBar}>
+  <Layout sx={{ pb: `${FOOTER_HEIGHT}px` }}>
     {children}
     <DocumentTitle />
+    <SynapseVersionFooter />
   </Layout>
 );
