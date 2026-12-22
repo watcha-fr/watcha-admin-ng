@@ -58,6 +58,7 @@ import { DeviceRemoveButton } from "../components/devices";
 import { MediaIDField, ProtectMediaButton, QuarantineMediaButton } from "../components/media";
 import { WatchaUserCreate } from "../watcha/UserCreate"; // watcha+
 import { WatchaUserOverview } from "../watcha/UserOverview"; // watcha+
+import { PartnerField } from "../watcha/PartnerField"; // watcha+
 
 const choices_medium = [
   { id: "email", name: "resources.users.email" },
@@ -88,8 +89,9 @@ const UserPagination = () => <Pagination rowsPerPageOptions={[10, 25, 50, 100, 5
 const userFilters = [
   <SearchInput source="name" alwaysOn />,
   <BooleanInput source="guests" alwaysOn />,
-  <BooleanInput label="resources.users.fields.show_deactivated" source="deactivated" alwaysOn />,
-  <BooleanInput label="resources.users.fields.show_locked" source="locked" alwaysOn />,
+  // watcha! vocabulaire de la fiche : locked = « Désactivé », deactivated = compte supprimé
+  <BooleanInput label="watcha.users.filters.show_disabled" source="locked" alwaysOn />,
+  <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" alwaysOn />,
 ];
 
 const UserBulkActionButtons = () => (
@@ -129,10 +131,14 @@ export const UserList = (props: ListProps) => (
       </DataTable.Col>
       <DataTable.Col source="id" />
       <DataTable.Col source="displayname" />
-      <DataTable.Col source="is_guest" field={BooleanField} />
+      {/* watcha! Partenaire à la place de Visiteur (pas d'invités sur Watcha) */}
+      <DataTable.Col source="is_partner" label="watcha.users.fields.partner" disableSort>
+        <PartnerField />
+      </DataTable.Col>
       <DataTable.Col source="admin" field={BooleanField} />
-      <DataTable.Col source="deactivated" field={BooleanField} />
-      <DataTable.Col source="locked" field={BooleanField} />
+      {/* watcha! même vocabulaire que la fiche */}
+      <DataTable.Col source="locked" field={BooleanField} label="watcha.users.fields.disabled" />
+      <DataTable.Col source="deactivated" field={BooleanField} label="watcha.users.fields.deleted" />
       {/* watcha! colonne « Effacé » retirée : Synapse ne trie pas sur erased (400) */}
       <DataTable.Col source="creation_ts" label="resources.users.fields.creation_ts_ms">
         <DateField source="creation_ts" showTime options={DATE_FORMAT} />

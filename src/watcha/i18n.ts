@@ -16,7 +16,10 @@ export const watchaMessages = {
           send_email: "Send the welcome email",
           disabled: "Disabled",
           joined_rooms: "Rooms joined",
+          deleted: "Deleted",
+          partner: "Partner",
         },
+        filters: { show_disabled: "Show disabled users", show_deleted: "Show deleted accounts" },
         danger_zone: "Sensitive setting",
         helper: {
           optional_id:
@@ -155,7 +158,7 @@ export const watchaMessages = {
       account_history: { name: "Historique des comptes |||| Historique des comptes" },
       message_retention: { name: "Profondeur des messages |||| Profondeur des messages" },
       users: {
-        fields: { show_locked: "Afficher les utilisateurs verrouillés", erased: "Effacé", user_type: "Type de compte" },
+        fields: { user_type: "Type de compte" },
         helper: { password: "Changer le mot de passe déconnecte la personne de toutes ses sessions." },
       },
       destinations: { name: "Fédération" },
@@ -167,6 +170,12 @@ export const watchaMessages = {
           send_email: "Envoyer l'email de bienvenue",
           disabled: "Désactivé",
           joined_rooms: "Salons rejoints",
+          deleted: "Supprimé",
+          partner: "Partenaire",
+        },
+        filters: {
+          show_disabled: "Afficher les utilisateurs désactivés",
+          show_deleted: "Afficher les comptes supprimés",
         },
         danger_zone: "Réglage sensible",
         helper: {
