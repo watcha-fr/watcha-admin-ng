@@ -346,7 +346,7 @@ export const DashboardChartsPage = () => {
             const raw = formatter(panel.unit, locale);
             const format = panel.mirror ? (v: number | null) => (v == null ? raw(v) : raw(Math.abs(v))) : raw;
             const peak = panel.mirror
-              ? Math.max(1, ...(line?.curves.flatMap(c => c.data.map(v => Math.abs(v ?? 0))) ?? []))
+              ? 1.2 * Math.max(1, ...(line?.curves.flatMap(c => c.data.map(v => Math.abs(v ?? 0))) ?? []))
               : undefined;
             return (
               <Grid key={panel.key} size={{ xs: 12, lg: 6 }}>

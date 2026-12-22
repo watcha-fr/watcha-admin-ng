@@ -45,7 +45,12 @@ import { MakeRoomAdminButton, RoomAdminField, RoomAdminsProvider } from "../watc
 import { WatchaRoomOverview } from "../watcha/RoomOverview"; // watcha+
 
 const RoomPagination = () => <Pagination rowsPerPageOptions={[10, 25, 50, 100, 500, 1000]} />;
-const roomFilters = [<SearchInput source="search_term" alwaysOn />];
+// watcha! le nom, l'alias ou l'identifiant (« ! » facultatif, cf. normalizeRoomSearch)
+const RoomSearchInput = (props: { source: string; alwaysOn?: boolean }) => {
+  const translate = useTranslate();
+  return <SearchInput {...props} placeholder={translate("watcha.rooms.search")} sx={{ minWidth: 320 }} />;
+};
+const roomFilters = [<RoomSearchInput source="search_term" alwaysOn />];
 
 const RoomTitle = () => {
   const record = useRecordContext();
@@ -199,6 +204,12 @@ export const RoomList = (props: ListProps) => {
         <DataTable.Col label="resources.rooms.fields.name">
           <FunctionField render={record => record.name || record.canonical_alias || record.id} />
         </DataTable.Col>
+        {/* watcha+ identifiant, pour le retrouver ou le copier ; Synapse ne trie pas dessus */}
+        <DataTable.Col
+          source="room_id"
+          disableSort
+          cellSx={() => ({ maxWidth: 280, overflowWrap: "anywhere", color: "text.secondary", fontSize: "0.8rem" })}
+        />
         <DataTable.Col source="joined_members" />
         <DataTable.Col source="joined_local_members" />
         <DataTable.Col source="state_events" />

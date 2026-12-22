@@ -59,6 +59,7 @@ export const watchaMessages = {
         },
       },
       rooms: {
+        search: "Room name, alias or ID",
         overview: "Overview",
         room: "Room",
         space: "Space",
@@ -100,7 +101,7 @@ export const watchaMessages = {
           memory: "Memory",
           bandwidth: "Bandwidth",
           users: "Total users",
-          dau: "Daily active users",
+          dau: "Active users",
           rooms: "Rooms overview",
           spaces: "Spaces overview",
           documents: "Shared documents",
@@ -261,6 +262,7 @@ export const watchaMessages = {
         },
       },
       rooms: {
+        search: "Nom, alias ou identifiant du salon",
         overview: "Aperçu",
         room: "Salon",
         space: "Espace",
@@ -303,7 +305,7 @@ export const watchaMessages = {
           memory: "Mémoire",
           bandwidth: "Bande passante",
           users: "Utilisateurs totaux",
-          dau: "Utilisateurs actifs quotidiens",
+          dau: "Utilisateurs actifs",
           rooms: "Vue d'ensemble des salons",
           spaces: "Vue d'ensemble des espaces",
           documents: "Documents partagés",

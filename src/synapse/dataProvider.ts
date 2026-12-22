@@ -2,6 +2,7 @@ import queryString from "query-string";
 import { DataProvider, DeleteParams, Identifier, PaginationPayload, RaRecord, SortPayload } from "react-admin";
 
 import { buildUrl, fetchJsonFromAbsoluteUrl, requireStoredBaseUrl, requireStoredHomeServer } from "./synapse";
+import { normalizeRoomSearch } from "../watcha/roomSearch"; // watcha+
 import { dropUnchangedUserFields, withWatchaUsers } from "../watcha/users"; // watcha+
 
 // watcha+ colonnes de la console dont le champ de tri Synapse porte un autre nom
@@ -726,7 +727,7 @@ const dataProvider = {
       from,
       limit: perPage,
       user_id,
-      search_term,
+      search_term: resource === "rooms" ? normalizeRoomSearch(search_term) : search_term, // watcha!
       name,
       destination,
       guests,
