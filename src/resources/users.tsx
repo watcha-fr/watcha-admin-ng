@@ -62,6 +62,7 @@ import { WatchaUserCreate } from "../watcha/UserCreate"; // watcha+
 import { WatchaUserOverview } from "../watcha/UserOverview"; // watcha+
 import { PartnerField } from "../watcha/PartnerField"; // watcha+
 import { WatchaEraseConfirmContent } from "../watcha/EraseConfirm"; // watcha+
+import { FilterCaption } from "../watcha/FilterCaption"; // watcha+
 import { watchaUserExporter } from "../watcha/userExport"; // watcha+
 
 const choices_medium = [
@@ -97,22 +98,24 @@ const INACTIVE_CHOICES = [30, 90, 180, 365].map(days => ({
 }));
 // +watcha
 
+// watcha! une seule ligne : recherche, inactivité, puis « Afficher : » et trois interrupteurs courts
 const userFilters = [
   <SearchInput source="name" alwaysOn />,
-  <BooleanInput label="watcha.users.filters.show_partners" source="partners" alwaysOn />, // watcha! remplace guests
-  // watcha! vocabulaire de la fiche : locked = « Désactivé », deactivated = compte supprimé
-  <BooleanInput label="watcha.users.filters.show_disabled" source="locked" alwaysOn />,
-  <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" alwaysOn />,
-  // watcha+ comptes à relancer : plus vus depuis N jours, ou sans trace (Synapse oublie les connexions après 28 j)
+  // comptes à relancer : plus vus depuis N jours, ou sans trace (Synapse oublie les connexions après 28 j)
   <SelectInput
     label="watcha.users.filters.inactive_since"
     source="inactive_days"
     choices={INACTIVE_CHOICES}
     emptyText="watcha.users.filters.inactive_any"
-    sx={{ minWidth: 220 }}
+    helperText={false}
+    sx={{ minWidth: 200 }}
     alwaysOn
   />,
-  // +watcha
+  <FilterCaption source="__show" label="watcha.users.filters.show" alwaysOn />,
+  <BooleanInput label="watcha.users.filters.show_partners" source="partners" helperText={false} alwaysOn />,
+  // locked = « Désactivé », deactivated = compte supprimé (vocabulaire de la fiche)
+  <BooleanInput label="watcha.users.filters.show_disabled" source="locked" helperText={false} alwaysOn />,
+  <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" helperText={false} alwaysOn />,
 ];
 
 // watcha+ confirmation explicite : Nextcloud et Keycloak sont supprimés aussi
