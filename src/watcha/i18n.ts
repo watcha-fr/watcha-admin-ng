@@ -32,6 +32,13 @@ export const watchaMessages = {
             "An account already exists for this address, possibly deactivated. Find it in the user list to edit it.",
         },
       },
+      rooms: {
+        overview: "Overview",
+        room: "Room",
+        space: "Space",
+        encrypted: "Encrypted",
+        in_directory: "In the room directory",
+      },
       import: {
         mode_keycloak:
           "Let the identity provider mint the identifier (the file's identifier becomes the Keycloak username)",
@@ -145,6 +152,13 @@ export const watchaMessages = {
           already_exists:
             "Un compte existe déjà pour cette adresse, peut-être désactivé. Retrouvez-le dans la liste des utilisateurs pour le modifier.",
         },
+      },
+      rooms: {
+        overview: "Aperçu",
+        room: "Salon",
+        space: "Espace",
+        encrypted: "Chiffré",
+        in_directory: "Dans le répertoire des salons",
       },
       import: {
         mode_keycloak:

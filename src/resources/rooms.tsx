@@ -3,10 +3,8 @@ import FastForwardIcon from "@mui/icons-material/FastForward";
 import UserIcon from "@mui/icons-material/Group";
 import HttpsIcon from "@mui/icons-material/Https";
 import NoEncryptionIcon from "@mui/icons-material/NoEncryption";
-import PageviewIcon from "@mui/icons-material/Pageview";
 import RoomIcon from "@mui/icons-material/ViewList";
 import ViewListIcon from "@mui/icons-material/ViewList";
-import VisibilityIcon from "@mui/icons-material/Visibility";
 import Box from "@mui/material/Box";
 import { useTheme } from "@mui/material/styles";
 import {
@@ -25,7 +23,6 @@ import {
   ResourceProps,
   SearchInput,
   SelectColumnsButton,
-  SelectField,
   Show,
   ShowProps,
   Tab,
@@ -44,6 +41,7 @@ import {
   RoomDirectoryPublishButton,
   RoomDirectoryUnpublishButton,
 } from "./room_directory";
+import { WatchaRoomOverview } from "../watcha/RoomOverview"; // watcha+
 
 const RoomPagination = () => <Pagination rowsPerPageOptions={[10, 25, 50, 100, 500, 1000]} />;
 const roomFilters = [<SearchInput source="search_term" alwaysOn />];
@@ -83,23 +81,9 @@ export const RoomShow = (props: ShowProps) => {
   return (
     <Show {...props} actions={<RoomShowActions />} title={<RoomTitle />}>
       <TabbedShowLayout>
-        <Tab label="synapseadmin.rooms.tabs.basic" icon={<ViewListIcon />}>
-          <TextField source="room_id" />
-          <TextField source="name" />
-          <TextField source="topic" />
-          <TextField source="canonical_alias" />
-          <ReferenceField source="creator" reference="users">
-            <TextField source="id" />
-          </ReferenceField>
-        </Tab>
-
-        <Tab label="synapseadmin.rooms.tabs.detail" icon={<PageviewIcon />} path="detail">
-          <TextField source="joined_members" />
-          <TextField source="joined_local_members" />
-          <TextField source="joined_local_devices" />
-          <TextField source="state_events" />
-          <TextField source="version" />
-          <TextField source="encryption" emptyText={translate("resources.rooms.enums.unencrypted")} />
+        {/* watcha! un onglet « Aperçu » (mise en page Ketesa) remplace « basic », « detail » et « permission » */}
+        <Tab label="watcha.rooms.overview" icon={<ViewListIcon />}>
+          <WatchaRoomOverview />
         </Tab>
 
         <Tab label="synapseadmin.rooms.tabs.members" icon={<UserIcon />} path="members">
@@ -113,36 +97,6 @@ export const RoomShow = (props: ShowProps) => {
               </DataTable.Col>
             </DataTable>
           </ReferenceManyField>
-        </Tab>
-
-        <Tab label="synapseadmin.rooms.tabs.permission" icon={<VisibilityIcon />} path="permission">
-          <BooleanField source="federatable" />
-          <BooleanField source="public" />
-          <SelectField
-            source="join_rules"
-            choices={[
-              { id: "public", name: "resources.rooms.enums.join_rules.public" },
-              { id: "knock", name: "resources.rooms.enums.join_rules.knock" },
-              { id: "invite", name: "resources.rooms.enums.join_rules.invite" },
-              { id: "private", name: "resources.rooms.enums.join_rules.private" },
-            ]}
-          />
-          <SelectField
-            source="guest_access"
-            choices={[
-              { id: "can_join", name: "resources.rooms.enums.guest_access.can_join" },
-              { id: "forbidden", name: "resources.rooms.enums.guest_access.forbidden" },
-            ]}
-          />
-          <SelectField
-            source="history_visibility"
-            choices={[
-              { id: "invited", name: "resources.rooms.enums.history_visibility.invited" },
-              { id: "joined", name: "resources.rooms.enums.history_visibility.joined" },
-              { id: "shared", name: "resources.rooms.enums.history_visibility.shared" },
-              { id: "world_readable", name: "resources.rooms.enums.history_visibility.world_readable" },
-            ]}
-          />
         </Tab>
 
         <Tab label={translate("resources.room_state.name", { smart_count: 2 })} icon={<EventIcon />} path="state">

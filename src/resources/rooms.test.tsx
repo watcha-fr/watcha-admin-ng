@@ -42,6 +42,12 @@ const {
   useThemeMock: vi.fn(),
 }));
 
+// watcha+
+vi.mock("../watcha/RoomOverview", () => ({
+  WatchaRoomOverview: () => <span>room-overview</span>,
+}));
+// +watcha
+
 vi.mock("./room_directory", () => ({
   RoomDirectoryBulkPublishButton: roomDirectoryBulkPublishButtonMock,
   RoomDirectoryBulkUnpublishButton: roomDirectoryBulkUnpublishButtonMock,
