@@ -89,7 +89,8 @@ const LINE_PANELS: LinePanel[] = [
     hideZero: true,
     // « link » compte tous les liens publics, « authlink » ceux protégés par mot de passe : on garde des parts disjointes.
     // Les partages de groupe se séparent en salons Watcha / groupes ordinaires quand Synapse les publie
-    // (synapse_nextcloud_group_shares, compté par le connecteur), sinon le total de Nextcloud.
+    // (synapse_nextcloud_group_shares, compté par le connecteur), sinon le total de Nextcloud, étiqueté comme les
+    // groupes ordinaires pour former une seule série quand la métrique apparaît en cours de période.
     queries: i => [
       {
         expr: 'sum by (type) (nextcloud_shares_total{type!~"link|group"})',
@@ -98,7 +99,7 @@ const LINE_PANELS: LinePanel[] = [
       {
         expr:
           `sum by (kind) (synapse_nextcloud_group_shares{instance="${i}"})` +
-          ' or on() label_replace(sum(nextcloud_shares_total{type="group"}), "kind", "group", "", "")',
+          ' or on() label_replace(sum(nextcloud_shares_total{type="group"}), "kind", "other", "", "")',
         legend: m => `watcha.dashboard.charts.shares.${m.kind === "room" ? "watcha_room" : "group"}`,
       },
       {

@@ -9,6 +9,12 @@ import { ReferenceField, TextField, useRecordContext, useTranslate } from "react
 import AvatarField from "../components/AvatarField";
 import { DirectChip, useRoomLabel, useRoomName } from "./RoomName";
 
+// Only accounts of this server have a page in the console: the creator of a federated room may come from elsewhere.
+const isLocalUser = (userId: string) => {
+  const server = localStorage.getItem("home_server");
+  return !server || userId.endsWith(`:${server}`);
+};
+
 const Item = ({ label, children }: { label: string; children: ReactNode }) => {
   const translate = useTranslate();
   return (
@@ -115,7 +121,9 @@ export const WatchaRoomOverview = () => {
           <Item label="resources.rooms.fields.guest_access">{enumLabel("guest_access")}</Item>
           <Item label="resources.rooms.fields.history_visibility">{enumLabel("history_visibility")}</Item>
           <Item label="resources.rooms.fields.creator">
-            {record.creator ? (
+            {record.creator && !isLocalUser(record.creator) ? (
+              record.creator
+            ) : record.creator ? (
               <ReferenceField source="creator" reference="users" link="edit">
                 <TextField source="displayname" emptyText={record.creator} />
               </ReferenceField>
