@@ -92,6 +92,7 @@ vi.mock("react-admin", async importOriginal => {
       </button>
     ),
     Create: ({ children }: any) => <div>{children}</div>,
+    ColumnsButton: () => <span>columns-button</span>,
     CreateButton: createButtonMock,
     DataTable: mockedDataTable,
     DateField: ({ source }: any) => <span>{source}</span>,

@@ -715,7 +715,26 @@ export const deleteMedia = async ({
   return json as DeleteMediaResult;
 };
 
-const STATUS_ONLY_LIMIT = 100_000; // watcha+
+// watcha+ menus « Comptes » et « Type » de la liste des utilisateurs
+const LOCAL_FILTER_LIMIT = 100_000;
+
+type UserListFilter = { accounts?: string; type?: string; deactivated?: boolean };
+
+/** Paramètres Synapse des menus, et le tri à faire dans la console quand Synapse sait inclure mais pas s'y limiter. */
+export const watchaUserQuery = ({ accounts, type, deactivated }: UserListFilter) => {
+  const query = {
+    locked: ["with_disabled", "disabled", "all"].includes(accounts ?? ""),
+    deactivated: deactivated || ["deleted", "all"].includes(accounts ?? ""),
+    partners: type !== "internal",
+  };
+  const local = accounts === "disabled" || accounts === "deleted" || type === "partners";
+  const keep = (user: RaRecord) =>
+    (accounts !== "disabled" || (user.locked && !user.deactivated)) &&
+    (accounts !== "deleted" || user.deactivated) &&
+    (type !== "partners" || user.is_partner);
+  return { query, keep: local ? keep : undefined };
+};
+// +watcha
 
 /** Main react-admin data provider plus Synapse-specific helper methods. */
 const dataProvider = {
@@ -726,7 +745,8 @@ const dataProvider = {
       guests,
       partners,
       inactive_days,
-      status_only,
+      accounts,
+      type,
       deactivated,
       locked,
       search_term,
@@ -755,14 +775,16 @@ const dataProvider = {
 
     const config = getCollectionResource(resource);
 
-    // watcha+ « Désactivés uniquement » / « Supprimés uniquement » : Synapse sait inclure ces comptes, pas s'y limiter
-    if (resource === "users" && (status_only === "disabled" || status_only === "deleted")) {
-      const all = { ...query, from: 0, limit: STATUS_ONLY_LIMIT, locked: true, deactivated: true };
-      const { json } = await fetchJsonFromAbsoluteUrl(buildCollectionUrl(resource, all));
-      const kept = mapResourceData(config, json).filter(user =>
-        status_only === "disabled" ? user.locked : user.deactivated
-      );
-      return { data: kept.slice(from, from + perPage), total: kept.length };
+    // watcha+
+    if (resource === "users") {
+      const users = watchaUserQuery({ accounts, type, deactivated });
+      Object.assign(query, users.query);
+      if (users.keep) {
+        const all = { ...query, from: 0, limit: LOCAL_FILTER_LIMIT };
+        const { json } = await fetchJsonFromAbsoluteUrl(buildCollectionUrl(resource, all));
+        const kept = mapResourceData(config, json).filter(users.keep);
+        return { data: kept.slice(from, from + perPage), total: kept.length };
+      }
     }
     // +watcha
 

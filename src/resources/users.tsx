@@ -13,11 +13,11 @@ import {
   ArrayInput,
   BooleanField,
   BooleanInput,
-  BooleanInputProps,
   BulkDeleteButton,
   Button,
   Create,
   CreateButton,
+  ColumnsButton,
   CreateProps,
   DataTable,
   DateField,
@@ -54,8 +54,6 @@ import {
   useTranslate,
 } from "react-admin";
 
-import { useWatch } from "react-hook-form"; // watcha+
-
 import AvatarField from "../components/AvatarField";
 import { ServerNoticeBulkButton, ServerNoticeButton } from "../components/ServerNotices";
 import { DATE_FORMAT } from "../components/date";
@@ -65,7 +63,6 @@ import { WatchaUserCreate } from "../watcha/UserCreate"; // watcha+
 import { WatchaUserOverview } from "../watcha/UserOverview"; // watcha+
 import { PartnerField } from "../watcha/PartnerField"; // watcha+
 import { WatchaEraseConfirmContent } from "../watcha/EraseConfirm"; // watcha+
-import { FilterCaption } from "../watcha/FilterCaption"; // watcha+
 import { watchaUserExporter } from "../watcha/userExport"; // watcha+
 
 const choices_medium = [
@@ -83,6 +80,7 @@ const UserListActions = () => {
 
   return (
     <TopToolbar>
+      <ColumnsButton /> {/* watcha+ */}
       <CreateButton />
       <ExportButton disabled={isPending || total === 0} maxResults={10000} />
       <Button to="/import_users" label="watcha.users.csv_import">
@@ -94,55 +92,56 @@ const UserListActions = () => {
 
 const UserPagination = () => <Pagination rowsPerPageOptions={[10, 25, 50, 100, 500, 1000]} />;
 
-// watcha+
+// watcha+ menus titrés : recherche, dernière connexion, comptes, type ; les colonnes se choisissent à part
 const INACTIVE_CHOICES = [30, 90, 180, 365].map(days => ({
   id: days,
   name: `watcha.users.filters.inactive_${days}`,
 }));
-const STATUS_CHOICES = [
-  { id: "disabled", name: "watcha.users.filters.status_disabled" },
-  { id: "deleted", name: "watcha.users.filters.status_deleted" },
-];
+const ACCOUNT_CHOICES = ["with_disabled", "disabled", "deleted", "all"].map(id => ({
+  id,
+  name: `watcha.users.filters.accounts_${id}`,
+}));
+const TYPE_CHOICES = ["internal", "partners"].map(id => ({
+  id,
+  name: `watcha.users.filters.type_${id}`,
+}));
 
-// un statut choisi l'emporte sur les interrupteurs Désactivés et Supprimés : ils sont grisés
-const StatusToggle = (props: BooleanInputProps) => {
-  const statusOnly = useWatch({ name: "status_only" });
-  return <BooleanInput {...props} disabled={!!statusOnly} />;
-};
-// +watcha
+const FILTER_MENU = {
+  helperText: false,
+  alwaysOn: true,
+  slotProps: { select: { displayEmpty: true }, inputLabel: { shrink: true } },
+} as const;
 
-// watcha! une seule ligne : recherche, inactivité, puis « Afficher : » et trois interrupteurs courts
 const userFilters = [
   <SearchInput source="name" alwaysOn />,
-  // comptes à relancer : plus vus depuis N jours, ou sans trace (Synapse oublie les connexions après 28 j)
+  // comptes à relancer : plus vus depuis N jours, ou jamais vus
   <SelectInput
-    label={false}
-    hiddenLabel // même hauteur que la recherche : le texte affiché dit ce que filtre le menu
+    {...FILTER_MENU}
+    label="watcha.users.filters.inactive_since"
     source="inactive_days"
     choices={INACTIVE_CHOICES}
     emptyText="watcha.users.filters.inactive_any"
-    helperText={false}
-    slotProps={{ select: { displayEmpty: true } }}
-    sx={{ minWidth: 260 }}
-    alwaysOn
+    sx={{ minWidth: 220 }}
+  />,
+  // locked = « Désactivé », deactivated = compte supprimé (vocabulaire de la fiche)
+  <SelectInput
+    {...FILTER_MENU}
+    label="watcha.users.filters.accounts"
+    source="accounts"
+    choices={ACCOUNT_CHOICES}
+    emptyText="watcha.users.filters.accounts_active"
+    sx={{ minWidth: 220 }}
   />,
   <SelectInput
-    label={false}
-    hiddenLabel
-    source="status_only"
-    choices={STATUS_CHOICES}
-    emptyText="watcha.users.filters.status_any"
-    helperText={false}
-    slotProps={{ select: { displayEmpty: true } }}
-    sx={{ minWidth: 220 }}
-    alwaysOn
+    {...FILTER_MENU}
+    label="watcha.users.filters.type"
+    source="type"
+    choices={TYPE_CHOICES}
+    emptyText="watcha.users.filters.type_all"
+    sx={{ minWidth: 170 }}
   />,
-  <FilterCaption source="__show" label="watcha.users.filters.show" alwaysOn />,
-  <BooleanInput label="watcha.users.filters.show_partners" source="partners" helperText={false} alwaysOn />,
-  // locked = « Désactivé », deactivated = compte supprimé (vocabulaire de la fiche)
-  <StatusToggle label="watcha.users.filters.show_disabled" source="locked" helperText={false} alwaysOn />,
-  <StatusToggle label="watcha.users.filters.show_deleted" source="deactivated" helperText={false} alwaysOn />,
 ];
+// +watcha
 
 // watcha+ confirmation explicite : Nextcloud et Keycloak sont supprimés aussi
 const WatchaBulkEraseButton = () => {
@@ -173,45 +172,36 @@ const USER_LIST_COLUMNS = {
 };
 // +watcha
 
-// watcha+ une colonne n'apparaît que si son interrupteur « Afficher » est activé : sinon elle ne contiendrait que des « non »
-const UserDataTable = () => {
-  const { filterValues = {} } = useListContext();
-  return (
-    <DataTable
-      bulkActionButtons={<UserBulkActionButtons />}
-      rowClick="edit"
-      sx={USER_LIST_COLUMNS} // watcha+
-    >
-      <DataTable.Col source="avatar_src" label="resources.users.fields.avatar">
-        <AvatarField source="avatar_src" sx={{ height: "40px", width: "40px" }} />
-      </DataTable.Col>
-      <DataTable.Col source="id" />
-      <DataTable.Col source="displayname" />
-      {/* watcha! Partenaire à la place de Visiteur (pas d'invités sur Watcha) */}
-      {filterValues.partners !== false && (
-        <DataTable.Col source="is_partner" label="watcha.users.fields.partner" disableSort>
-          <PartnerField />
-        </DataTable.Col>
-      )}
-      <DataTable.Col source="admin" field={BooleanField} />
-      {/* watcha! même vocabulaire que la fiche */}
-      {filterValues.locked && (
-        <DataTable.Col source="locked" field={BooleanField} label="watcha.users.fields.disabled" />
-      )}
-      {filterValues.deactivated && (
-        <DataTable.Col source="deactivated" field={BooleanField} label="watcha.users.fields.deleted" />
-      )}
-      {/* watcha! colonne « Effacé » retirée : Synapse ne trie pas sur erased (400) */}
-      <DataTable.Col source="creation_ts" label="resources.users.fields.creation_ts_ms">
-        <DateField source="creation_ts" showTime options={DATE_FORMAT} />
-      </DataTable.Col>
-      {/* watcha+ */}
-      <DataTable.Col source="last_seen_ts" label="watcha.users.fields.last_seen">
-        <DateField source="last_seen_ts" showTime options={DATE_FORMAT} emptyText="watcha.users.never_seen" />
-      </DataTable.Col>
-    </DataTable>
-  );
-};
+// watcha+ colonnes au choix (bouton « Colonnes »), Désactivé et Supprimé masquées d'abord
+const UserDataTable = () => (
+  <DataTable
+    bulkActionButtons={<UserBulkActionButtons />}
+    rowClick="edit"
+    sx={USER_LIST_COLUMNS}
+    hiddenColumns={["locked", "deactivated"]}
+  >
+    <DataTable.Col source="avatar_src" label="resources.users.fields.avatar">
+      <AvatarField source="avatar_src" sx={{ height: "40px", width: "40px" }} />
+    </DataTable.Col>
+    <DataTable.Col source="id" />
+    <DataTable.Col source="displayname" />
+    {/* watcha! Partenaire à la place de Visiteur (pas d'invités sur Watcha) */}
+    <DataTable.Col source="is_partner" label="watcha.users.fields.partner" disableSort>
+      <PartnerField />
+    </DataTable.Col>
+    <DataTable.Col source="admin" field={BooleanField} />
+    {/* watcha! même vocabulaire que la fiche */}
+    <DataTable.Col source="locked" field={BooleanField} label="watcha.users.fields.disabled" />
+    <DataTable.Col source="deactivated" field={BooleanField} label="watcha.users.fields.deleted" />
+    {/* watcha! colonne « Effacé » retirée : Synapse ne trie pas sur erased (400) */}
+    <DataTable.Col source="creation_ts" label="resources.users.fields.creation_ts_ms">
+      <DateField source="creation_ts" showTime options={DATE_FORMAT} />
+    </DataTable.Col>
+    <DataTable.Col source="last_seen_ts" label="watcha.users.fields.last_seen">
+      <DateField source="last_seen_ts" showTime options={DATE_FORMAT} emptyText="watcha.users.never_seen" />
+    </DataTable.Col>
+  </DataTable>
+);
 // +watcha
 
 export const UserList = (props: ListProps) => (
@@ -222,8 +212,7 @@ export const UserList = (props: ListProps) => (
     sx={{
       "& .RaList-actions, & .RaList-actions form": { alignItems: "center" },
       "& .RaList-actions form": { rowGap: 1 },
-    }} // watcha+ filtres et boutons centrés, de l'air quand les filtres passent sur deux lignes
-    filterDefaultValues={{ partners: true, deactivated: false, locked: false }}
+    }} // watcha+ filtres et boutons centrés, de l'air si les filtres passent sur deux lignes
     sort={{ field: "name", order: "ASC" }}
     actions={<UserListActions />}
     pagination={<UserPagination />}

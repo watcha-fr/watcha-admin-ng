@@ -12,6 +12,7 @@ import dataProvider, {
   getSearchOrder,
   mapResourceData,
   mxcUrlToHttp,
+  watchaUserQuery,
 } from "./dataProvider";
 import storage from "../storage";
 
@@ -24,33 +25,39 @@ describe("dataProvider", () => {
     storage.setItem("access_token", "access_token");
   });
 
-  it("keeps only disabled or deleted users when a status is chosen", async () => {
+  it("keeps only disabled, deleted or partner accounts when a menu asks for it", async () => {
     const users = [
-      { name: "@a:matrix.example.com", locked: true, deactivated: 0 },
-      { name: "@b:matrix.example.com", locked: false, deactivated: 1 },
-      { name: "@c:matrix.example.com", locked: true, deactivated: 0 },
-      { name: "@d:matrix.example.com", locked: false, deactivated: 0 },
+      { name: "@a:matrix.example.com", locked: true, deactivated: 0, is_partner: false },
+      { name: "@b:matrix.example.com", locked: false, deactivated: 1, is_partner: false },
+      { name: "@c:matrix.example.com", locked: true, deactivated: 0, is_partner: true },
+      { name: "@d:matrix.example.com", locked: false, deactivated: 0, is_partner: true },
     ];
     fetchMock.mockResponse(JSON.stringify({ users, total: 4 }));
+    const list = (filter: object, page = 1, perPage = 10) =>
+      dataProvider.getList("users", { pagination: { page, perPage }, sort: { field: "name", order: "ASC" }, filter });
 
-    const disabled = await dataProvider.getList("users", {
-      pagination: { page: 2, perPage: 1 },
-      sort: { field: "name", order: "ASC" },
-      filter: { status_only: "disabled", locked: false, deactivated: false },
-    });
+    const disabled = await list({ accounts: "disabled" }, 2, 1);
     const url = fetchMock.mock.calls[0][0] as string;
     expect(url).toContain("locked=true");
-    expect(url).toContain("deactivated=true");
+    expect(url).toContain("deactivated=false");
     expect(url).toContain("from=0");
     expect(disabled.total).toBe(2);
     expect(disabled.data.map(u => u.id)).toEqual(["@c:matrix.example.com"]);
 
-    const deleted = await dataProvider.getList("users", {
-      pagination: { page: 1, perPage: 10 },
-      sort: { field: "name", order: "ASC" },
-      filter: { status_only: "deleted" },
-    });
-    expect(deleted.data.map(u => u.id)).toEqual(["@b:matrix.example.com"]);
+    expect((await list({ accounts: "deleted" })).data.map(u => u.id)).toEqual(["@b:matrix.example.com"]);
+    expect((await list({ type: "partners" })).data.map(u => u.id)).toEqual([
+      "@c:matrix.example.com",
+      "@d:matrix.example.com",
+    ]);
+  });
+
+  it("maps the account and type menus to Synapse parameters", () => {
+    expect(watchaUserQuery({}).query).toEqual({ locked: false, deactivated: false, partners: true });
+    expect(watchaUserQuery({}).keep).toBeUndefined();
+    expect(watchaUserQuery({ accounts: "with_disabled" }).query).toMatchObject({ locked: true, deactivated: false });
+    expect(watchaUserQuery({ accounts: "all" }).query).toMatchObject({ locked: true, deactivated: true });
+    expect(watchaUserQuery({ type: "internal" }).query).toMatchObject({ partners: false });
+    expect(watchaUserQuery({ type: "internal" }).keep).toBeUndefined();
   });
 
   it("exposes small helper utilities", () => {
