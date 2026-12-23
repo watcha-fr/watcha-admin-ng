@@ -1,4 +1,4 @@
-// The default menu, plus "Support" when the server has a Zammad tenant and "Tickets" when Synapse relays them,
+// The default menu, plus "Support" for a server with a support account and "Tickets" when Synapse relays them,
 // with a badge counting the requests that moved on since the admin last opened them.
 
 import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";

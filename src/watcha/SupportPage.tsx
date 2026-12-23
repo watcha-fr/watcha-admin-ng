@@ -1,4 +1,4 @@
-// Support page: opens the server's Zammad tenant in a new tab (Keycloak sign-in does not work in a frame).
+// Support page: opens the Zammad portal in a new tab, where the admins sign in with the server's support account.
 
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";

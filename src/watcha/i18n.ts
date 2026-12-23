@@ -18,7 +18,7 @@ export const watchaMessages = {
         menu: "Support",
         heading: "Watcha support",
         description:
-          "Open a ticket or follow your requests on the Watcha support portal. It opens in a new tab and signs you in with this server's account.",
+          "Open a ticket or follow your requests on the Watcha support portal, in a new tab. Sign in with this server's support account (user name and password given by Watcha): its requests are the same as in Tickets.",
         open: "Open the support portal",
         unavailable: "No support portal is set up for this server.",
       },
@@ -299,7 +299,7 @@ export const watchaMessages = {
         menu: "Support",
         heading: "Support Watcha",
         description:
-          "Ouvrez un ticket ou suivez vos demandes sur le portail de support Watcha. Il s'ouvre dans un nouvel onglet et vous connecte avec votre compte de ce serveur.",
+          "Ouvrez un ticket ou suivez vos demandes sur le portail de support Watcha, dans un nouvel onglet. Connectez-vous avec le compte support de ce serveur (identifiant et mot de passe fournis par Watcha) : vous y retrouvez les mêmes demandes que dans Tickets.",
         open: "Ouvrir le portail de support",
         unavailable: "Aucun portail de support n'est configuré pour ce serveur.",
       },
