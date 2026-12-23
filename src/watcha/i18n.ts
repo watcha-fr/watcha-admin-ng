@@ -46,6 +46,7 @@ export const watchaMessages = {
         support_team: "Watcha support",
         files: {
           add: "Attach a file",
+          enlarge: "Enlarge",
           hint: "Images, PDF or text, up to 10 MB each. A screenshot can also be pasted into the message.",
           type: "Only images, PDF and text files can be attached.",
           count: "At most 5 files per message.",
@@ -321,6 +322,7 @@ export const watchaMessages = {
         support_team: "Support Watcha",
         files: {
           add: "Joindre un fichier",
+          enlarge: "Agrandir",
           hint: "Images, PDF ou texte, 10 Mo au plus chacun. Une capture d'écran peut aussi être collée dans le message.",
           type: "Seuls les images, les PDF et les fichiers texte peuvent être joints.",
           count: "5 fichiers au plus par message.",

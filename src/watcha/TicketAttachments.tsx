@@ -1,9 +1,9 @@
 // Files of a support request: choosing or pasting them before sending, and showing those of the conversation.
 
 import AttachFileIcon from "@mui/icons-material/AttachFile";
-import { Box, Button, Chip, Stack, Typography } from "@mui/material";
+import { Box, Button, Chip, Dialog, Stack, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardEvent, useEffect, useMemo, useRef } from "react";
+import { ClipboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useNotify, useTranslate } from "react-admin";
 
 import {
@@ -107,6 +107,7 @@ const useAttachmentUrl = (ticketId: string, articleId: number, attachment: Attac
   return url;
 };
 
+// Shown at a readable size in the conversation; a click enlarges it over the page.
 const ImageAttachment = ({
   ticketId,
   articleId,
@@ -116,27 +117,60 @@ const ImageAttachment = ({
   articleId: number;
   attachment: Attachment;
 }) => {
+  const translate = useTranslate();
   const url = useAttachmentUrl(ticketId, articleId, attachment, true);
+  const [open, setOpen] = useState(false);
   return (
-    <Box
-      component="a"
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={attachment.filename}
-      sx={{ display: "inline-block", border: 1, borderColor: "divider", borderRadius: 1, overflow: "hidden" }}
-    >
-      {url ? (
+    <>
+      <Box
+        component="button"
+        type="button"
+        onClick={() => setOpen(true)}
+        disabled={!url}
+        title={translate("watcha.tickets.files.enlarge")}
+        sx={{
+          display: "block",
+          p: 0,
+          border: 1,
+          borderColor: "divider",
+          borderRadius: 1,
+          overflow: "hidden",
+          background: "none",
+          cursor: url ? "zoom-in" : "default",
+          maxWidth: "100%",
+        }}
+      >
+        {url ? (
+          <Box
+            component="img"
+            src={url}
+            alt={attachment.filename}
+            sx={{ display: "block", maxWidth: "100%", maxHeight: 420 }}
+          />
+        ) : (
+          <Box sx={{ width: 240, height: 140 }} />
+        )}
+      </Box>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        maxWidth={false}
+        slotProps={{ paper: { sx: { m: 2, background: "none", boxShadow: "none" } } }}
+      >
         <Box
           component="img"
           src={url}
           alt={attachment.filename}
-          sx={{ display: "block", maxHeight: 180, maxWidth: 320 }}
+          onClick={() => setOpen(false)}
+          sx={{
+            display: "block",
+            maxWidth: "calc(100vw - 64px)",
+            maxHeight: "calc(100vh - 64px)",
+            cursor: "zoom-out",
+          }}
         />
-      ) : (
-        <Box sx={{ width: 120, height: 80 }} />
-      )}
-    </Box>
+      </Dialog>
+    </>
   );
 };
 
@@ -184,7 +218,7 @@ export const ArticleAttachments = ({
   attachments: Attachment[];
 }) =>
   attachments.length === 0 ? null : (
-    <Stack direction="row" sx={{ mt: 1.5, flexWrap: "wrap", gap: 1, alignItems: "flex-start" }}>
+    <Stack direction="row" sx={{ mt: 1.5, flexWrap: "wrap", gap: 1.5, alignItems: "flex-start" }}>
       {attachments.map((a, i) =>
         a.id === undefined ? (
           <Chip key={i} size="small" variant="outlined" icon={<AttachFileIcon />} label={a.filename} />
