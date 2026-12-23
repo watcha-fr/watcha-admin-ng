@@ -25,7 +25,17 @@ import { HttpError, useNotify, useStore, useTranslate } from "react-admin";
 import { useNavigate } from "react-router-dom";
 
 import { isModuleMissing, LoadState } from "./api";
-import { createTicket, isUnread, listTickets, SeenTickets, seenStoreKey, stateColor, stateKey } from "./supportTickets";
+import {
+  createTicket,
+  FileUpload,
+  isUnread,
+  listTickets,
+  SeenTickets,
+  seenStoreKey,
+  stateColor,
+  stateKey,
+} from "./supportTickets";
+import { FilePicker, useAddFiles } from "./TicketAttachments";
 import { WatchaPage } from "./WatchaPage";
 
 export const TICKETS_KEY = ["watcha-support-tickets"];
@@ -73,16 +83,19 @@ const NewTicketDialog = ({ open, onClose }: { open: boolean; onClose: () => void
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [files, setFiles] = useState<FileUpload[]>([]);
+  const { onPaste } = useAddFiles(files, setFiles);
   const [sending, setSending] = useState(false);
 
   const send = async () => {
     setSending(true);
     try {
-      const ticket = await createTicket(title.trim(), body.trim());
+      const ticket = await createTicket(title.trim(), body.trim(), files);
       await queryClient.invalidateQueries({ queryKey: TICKETS_KEY });
       notify("watcha.tickets.created", { type: "success", messageArgs: { number: ticket.number } });
       setTitle("");
       setBody("");
+      setFiles([]);
       onClose();
       navigate(`/tickets/${ticket.id}`);
     } catch (e) {
@@ -110,11 +123,13 @@ const NewTicketDialog = ({ open, onClose }: { open: boolean; onClose: () => void
             helperText={translate("watcha.tickets.message_help")}
             value={body}
             onChange={e => setBody(e.target.value)}
+            onPaste={onPaste}
             slotProps={{ htmlInput: { maxLength: 10000 } }}
             multiline
             minRows={6}
             required
           />
+          <FilePicker files={files} setFiles={setFiles} disabled={sending} />
         </Stack>
       </DialogContent>
       <DialogActions>

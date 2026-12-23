@@ -22,8 +22,54 @@ export interface Article {
   body: string;
   content_type: string;
   created_at: string;
-  attachments: { filename: string; size: string }[];
+  attachments: Attachment[];
 }
+
+export interface Attachment {
+  id: number;
+  filename: string;
+  size: string;
+  mime_type: string;
+}
+
+// A file to send, read in the browser: base64 data without the "data:" prefix.
+export interface FileUpload {
+  filename: string;
+  mime_type: string;
+  data: string;
+  size: number;
+}
+
+export const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf", "text/plain"];
+export const MAX_FILES = 5;
+export const MAX_FILE_SIZE = 10 * 1024 * 1024;
+export const MAX_FILES_SIZE = 20 * 1024 * 1024;
+
+// Why these files cannot be added to those already chosen, as a translation key; undefined when they can.
+export const filesProblem = (chosen: { size: number }[], added: { size: number; type: string }[]) => {
+  if (added.some(f => !ACCEPTED_TYPES.includes(f.type))) return "watcha.tickets.files.type";
+  if (chosen.length + added.length > MAX_FILES) return "watcha.tickets.files.count";
+  if (added.some(f => f.size > MAX_FILE_SIZE)) return "watcha.tickets.files.size";
+  if ([...chosen, ...added].reduce((total, f) => total + f.size, 0) > MAX_FILES_SIZE)
+    return "watcha.tickets.files.total";
+  return undefined;
+};
+
+export const readFile = (file: File, name?: string) =>
+  new Promise<FileUpload>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      resolve({
+        filename: name ?? file.name,
+        mime_type: file.type,
+        data: String(reader.result).replace(/^data:[^,]*,/, ""),
+        size: file.size,
+      });
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+
+const toSend = (files: FileUpload[]) => files.map(({ filename, mime_type, data }) => ({ filename, mime_type, data }));
 
 export const listTickets = async () =>
   (await fetchJsonFromStoredBaseUrl(TICKETS_PATH)).json as { url: string; tickets: Ticket[] };
@@ -35,17 +81,31 @@ export const getTicket = async (id: string) =>
     articles: Article[];
   };
 
-export const createTicket = async (title: string, body: string) =>
-  (await fetchJsonFromStoredBaseUrl(TICKETS_PATH, { method: "POST", body: JSON.stringify({ title, body }) })).json as {
-    id: number;
-    number: string;
-  };
+export const createTicket = async (title: string, body: string, files: FileUpload[] = []) =>
+  (
+    await fetchJsonFromStoredBaseUrl(TICKETS_PATH, {
+      method: "POST",
+      body: JSON.stringify({ title, body, attachments: toSend(files) }),
+    })
+  ).json as { id: number; number: string };
 
-export const replyTicket = (id: string, body: string) =>
+export const replyTicket = (id: string, body: string, files: FileUpload[] = []) =>
   fetchJsonFromStoredBaseUrl(`${TICKETS_PATH}/${encodeURIComponent(id)}/articles`, {
     method: "POST",
-    body: JSON.stringify({ body }),
+    body: JSON.stringify({ body, attachments: toSend(files) }),
   });
+
+export const getAttachment = async (ticketId: string, articleId: number, attachmentId: number) => {
+  const { filename, mime_type, data } = (
+    await fetchJsonFromStoredBaseUrl(
+      `${TICKETS_PATH}/${encodeURIComponent(ticketId)}/attachments/${articleId}/${attachmentId}`
+    )
+  ).json as { filename: string; mime_type: string; data: string };
+  const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+  return { filename, blob: new Blob([bytes], { type: mime_type }) };
+};
+
+export const isImage = (mimeType: string) => mimeType.startsWith("image/");
 
 export const setTicketState = (id: string, state: "open" | "closed") =>
   fetchJsonFromStoredBaseUrl(`${TICKETS_PATH}/${encodeURIComponent(id)}`, {

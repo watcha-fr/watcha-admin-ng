@@ -1,5 +1,6 @@
 import {
   articleText,
+  filesProblem,
   isClosed,
   isUnread,
   seenStoreKey,
@@ -55,5 +56,20 @@ describe("tickets that moved on", () => {
     expect(seen).toEqual({ 3: "a", 7: "2026-12-22T17:15:20.000Z" });
     expect(isUnread(ticket, seen)).toBe(false);
     expect(seenStoreKey("@a:b")).toBe("watcha.tickets_seen.@a:b");
+  });
+});
+
+describe("filesProblem", () => {
+  const png = (size: number) => ({ size, type: "image/png" });
+
+  it("accepts images, PDF and text within the limits", () => {
+    expect(filesProblem([], [png(100), { size: 5, type: "application/pdf" }])).toBeUndefined();
+  });
+
+  it("says what is wrong", () => {
+    expect(filesProblem([], [{ size: 1, type: "text/html" }])).toBe("watcha.tickets.files.type");
+    expect(filesProblem([png(1), png(1), png(1)], [png(1), png(1), png(1)])).toBe("watcha.tickets.files.count");
+    expect(filesProblem([], [png(10 * 1024 * 1024 + 1)])).toBe("watcha.tickets.files.size");
+    expect(filesProblem([png(9e6), png(9e6)], [png(9e6)])).toBe("watcha.tickets.files.total");
   });
 });

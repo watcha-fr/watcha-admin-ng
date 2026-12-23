@@ -1,9 +1,8 @@
 // One support ticket: the conversation with the support team, a reply box, and closing or reopening it.
 
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import AttachFileIcon from "@mui/icons-material/AttachFile";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
-import { Box, Button, Card, CardContent, Chip, Stack, TextField, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Stack, TextField, Typography } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useNotify, useTranslate } from "react-admin";
@@ -11,6 +10,7 @@ import { Link, useParams } from "react-router-dom";
 
 import {
   articleText,
+  FileUpload,
   getTicket,
   isClosed,
   replyTicket,
@@ -18,6 +18,7 @@ import {
   withSeen,
   zammadTicketUrl,
 } from "./supportTickets";
+import { ArticleAttachments, FilePicker, useAddFiles } from "./TicketAttachments";
 import { errorText, formatDate, loadState, TICKETS_KEY, TicketState, useSeenTickets } from "./TicketsPage";
 import { WatchaPage } from "./WatchaPage";
 
@@ -29,6 +30,8 @@ export const TicketPage = () => {
   const key = [...TICKETS_KEY, id];
   const { data, isPending, error } = useQuery({ queryKey: key, queryFn: () => getTicket(id), retry: false });
   const [reply, setReply] = useState("");
+  const [files, setFiles] = useState<FileUpload[]>([]);
+  const { onPaste } = useAddFiles(files, setFiles);
   const [busy, setBusy] = useState(false);
   const ticket = data?.ticket;
   const [seen, setSeen] = useSeenTickets();
@@ -53,7 +56,10 @@ export const TicketPage = () => {
   };
 
   const send = async () => {
-    if (await run(() => replyTicket(id, reply.trim()), "watcha.tickets.replied")) setReply("");
+    if (await run(() => replyTicket(id, reply.trim(), files), "watcha.tickets.replied")) {
+      setReply("");
+      setFiles([]);
+    }
   };
 
   const title = ticket ? `#${ticket.number} · ${ticket.title}` : "watcha.tickets.title";
@@ -114,20 +120,7 @@ export const TicketPage = () => {
                     <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                       {articleText(article)}
                     </Typography>
-                    {article.attachments.length > 0 && (
-                      <Stack direction="row" sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}>
-                        {article.attachments.map(a => (
-                          <Chip
-                            key={a.filename}
-                            size="small"
-                            variant="outlined"
-                            icon={<AttachFileIcon />}
-                            label={a.filename}
-                            title={translate("watcha.tickets.attachment_in_zammad")}
-                          />
-                        ))}
-                      </Stack>
-                    )}
+                    <ArticleAttachments ticketId={id} articleId={article.id} attachments={article.attachments} />
                   </CardContent>
                 </Card>
               </Box>
@@ -139,10 +132,12 @@ export const TicketPage = () => {
             helperText={isClosed(ticket.state) ? translate("watcha.tickets.reply_reopens") : undefined}
             value={reply}
             onChange={e => setReply(e.target.value)}
+            onPaste={onPaste}
             slotProps={{ htmlInput: { maxLength: 10000 } }}
             multiline
             minRows={4}
           />
+          <FilePicker files={files} setFiles={setFiles} disabled={busy} />
           <Box>
             <Button variant="contained" onClick={send} disabled={busy || !reply.trim()}>
               {translate("watcha.tickets.send")}
