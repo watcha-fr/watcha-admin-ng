@@ -219,7 +219,10 @@ export const UserList = (props: ListProps) => (
     {...props}
     filters={userFilters}
     exporter={watchaUserExporter} // watcha+ e-mail, domaine et salons
-    sx={{ "& .RaList-actions, & .RaList-actions form": { alignItems: "center" } }} // watcha+ filtres et boutons centrés
+    sx={{
+      "& .RaList-actions, & .RaList-actions form": { alignItems: "center" },
+      "& .RaList-actions form": { rowGap: 1 },
+    }} // watcha+ filtres et boutons centrés, de l'air quand les filtres passent sur deux lignes
     filterDefaultValues={{ partners: true, deactivated: false, locked: false }}
     sort={{ field: "name", order: "ASC" }}
     actions={<UserListActions />}
