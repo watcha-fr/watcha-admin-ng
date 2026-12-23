@@ -213,15 +213,15 @@ export const watchaMessages = {
         },
       },
       extensions: {
-        title: "Blocked file extensions",
+        title: "Blocked extensions",
+        help: "Files with a ticked extension cannot be sent in the rooms.",
         add_placeholder: "Add an extension",
         add: "Add",
         save: "Save the list",
       },
       retention: {
         title: "Message depth",
-        intro:
-          "Set the default retention period of messages for the server's rooms. Past this period, messages are purged (pinned messages are always kept). This period is also the maximum a room administrator can choose when per-room settings are allowed.",
+        intro: "Past this period, messages are purged; pinned messages are kept.",
         duration: "Default retention period",
         presets: {
           unlimited: "Unlimited",
@@ -234,9 +234,9 @@ export const watchaMessages = {
         },
         days: "Number of days",
         invalid_days: "Enter a valid number of days (positive integer).",
-        allow_override: "Allow room administrators to set the message history period",
+        allow_override: "Room administrators can shorten it for their own room",
         allow_override_help:
-          "If enabled, a “Message retention” menu appears in each room's settings: the room administrator can then choose a shorter period, never above the default period. If disabled, this menu is hidden.",
+          "A “Message retention” menu then appears in each room’s settings. The period chosen there applies to that room only, and never exceeds the period above.",
       },
       history: {
         search: "Search",
@@ -500,15 +500,15 @@ export const watchaMessages = {
         },
       },
       extensions: {
-        title: "Gestion des extensions de fichiers bloquées",
+        title: "Extensions bloquées",
+        help: "Les fichiers dont l'extension est cochée ne peuvent pas être envoyés dans les salons.",
         add_placeholder: "Ajouter une extension",
         add: "Ajouter",
         save: "Enregistrer la liste",
       },
       retention: {
         title: "Profondeur des messages",
-        intro:
-          "Définissez la durée de conservation par défaut des messages pour les salons du serveur. Au-delà de cette durée, les messages sont purgés (les messages épinglés sont toujours conservés). Cette durée constitue aussi le maximum qu'un administrateur de salon peut choisir lorsque le paramétrage par salon est autorisé.",
+        intro: "Au-delà, les messages sont supprimés ; les messages épinglés sont gardés.",
         duration: "Durée de rétention par défaut",
         presets: {
           unlimited: "Illimité",
@@ -521,9 +521,9 @@ export const watchaMessages = {
         },
         days: "Nombre de jours",
         invalid_days: "Veuillez saisir un nombre de jours valide (entier positif).",
-        allow_override: "Autoriser les administrateurs des salons à paramétrer la durée de l'historique des messages",
+        allow_override: "Les administrateurs d'un salon peuvent la raccourcir pour leur salon",
         allow_override_help:
-          "Si activé, un menu « Rétention des messages » apparaît dans les paramètres de chaque salon : l'administrateur du salon peut alors choisir une durée plus courte, sans jamais dépasser la durée par défaut ci-dessus. Si désactivé, ce menu est masqué.",
+          "Un menu « Rétention des messages » apparaît alors dans les paramètres de chaque salon. La durée choisie ne vaut que pour ce salon, et ne dépasse jamais la durée ci-dessus.",
       },
       history: {
         search: "Rechercher",

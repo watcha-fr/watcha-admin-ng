@@ -529,21 +529,28 @@ export const DashboardChartsPage = () => {
   const loading = !data;
 
   return (
-    <WatchaPage title="watcha.dashboard.title" state="ready">
-      <TextField
-        select
-        size="small"
-        sx={{ minWidth: 220, mb: 2 }}
-        label={translate("watcha.dashboard.range")}
-        value={range}
-        onChange={e => setRange(e.target.value)}
-      >
-        {Object.keys(RANGES).map(r => (
-          <MenuItem key={r} value={r}>
-            {translate(`watcha.dashboard.ranges.${r}`)}
-          </MenuItem>
-        ))}
-      </TextField>
+    <WatchaPage
+      title="watcha.dashboard.title"
+      state="ready"
+      bare
+      filters={
+        <TextField
+          select
+          variant="filled"
+          size="small"
+          sx={{ minWidth: 220 }}
+          label={translate("watcha.dashboard.range")}
+          value={range}
+          onChange={e => setRange(e.target.value)}
+        >
+          {Object.keys(RANGES).map(r => (
+            <MenuItem key={r} value={r}>
+              {translate(`watcha.dashboard.ranges.${r}`)}
+            </MenuItem>
+          ))}
+        </TextField>
+      }
+    >
       {error ? (
         <Alert severity="warning">{translate("watcha.dashboard.charts.unavailable")}</Alert>
       ) : (

@@ -1,8 +1,8 @@
 import {
   Avatar,
   Chip,
+  InputAdornment,
   MenuItem,
-  Stack,
   Table,
   TableBody,
   TableCell,
@@ -12,6 +12,7 @@ import {
   TableSortLabel,
   TextField,
 } from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslate } from "react-admin";
 
@@ -33,11 +34,11 @@ export interface AuditEntry {
   threepids?: { medium: string; address: string }[];
 }
 
-const ACTION_COLORS: Record<string, { bg: string; fg: string }> = {
-  CREATE: { bg: "#e8f5e9", fg: "#2e7d32" },
-  DEACTIVATE: { bg: "#fff3e0", fg: "#e65100" },
-  REACTIVATE: { bg: "#e3f2fd", fg: "#1565c0" },
-  DELETE: { bg: "#fce4ec", fg: "#b71c1c" },
+const ACTION_COLORS: Record<string, "success" | "warning" | "info" | "error"> = {
+  CREATE: "success",
+  DEACTIVATE: "warning",
+  REACTIVATE: "info",
+  DELETE: "error",
 };
 
 const emailOfEntry = (entry: AuditEntry) =>
@@ -130,31 +131,50 @@ export const AccountHistoryPage = () => {
   useEffect(() => setPage(0), [search, action]);
 
   return (
-    <WatchaPage title="resources.account_history.name" state={state} error={error}>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 2 }}>
-        <TextField
-          size="small"
-          label={translate("watcha.history.search")}
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
-        <TextField
-          select
-          size="small"
-          sx={{ minWidth: 200 }}
-          label={translate("watcha.history.action")}
-          value={action}
-          onChange={e => setAction(e.target.value)}
-        >
-          <MenuItem value="">{translate("watcha.history.all_actions")}</MenuItem>
-          {Object.keys(ACTION_COLORS).map(key => (
-            <MenuItem key={key} value={key}>
-              {translate(`watcha.history.actions.${key}`)}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Stack>
-      <Table size="small">
+    <WatchaPage
+      title="resources.account_history.name"
+      state={state}
+      error={error}
+      filters={
+        <>
+          <TextField
+            variant="filled"
+            size="small"
+            sx={{ minWidth: 260 }}
+            label={translate("watcha.history.search")}
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <SearchIcon color="disabled" />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+          <TextField
+            select
+            variant="filled"
+            size="small"
+            sx={{ minWidth: 200 }}
+            label={translate("watcha.history.action")}
+            value={action}
+            onChange={e => setAction(e.target.value)}
+            slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+          >
+            <MenuItem value="">{translate("watcha.history.all_actions")}</MenuItem>
+            {Object.keys(ACTION_COLORS).map(key => (
+              <MenuItem key={key} value={key}>
+                {translate(`watcha.history.actions.${key}`)}
+              </MenuItem>
+            ))}
+          </TextField>
+        </>
+      }
+    >
+      <Table size="small" sx={{ "& th": { whiteSpace: "nowrap" } }}>
         <TableHead>
           <TableRow>
             <TableCell />
@@ -171,7 +191,7 @@ export const AccountHistoryPage = () => {
         </TableHead>
         <TableBody>
           {rows.slice(page * perPage, (page + 1) * perPage).map(entry => {
-            const colors = ACTION_COLORS[entry.action];
+            const color = ACTION_COLORS[entry.action];
             return (
               <TableRow key={`${entry.user_id}-${entry.timestamp}`}>
                 <TableCell>
@@ -185,8 +205,9 @@ export const AccountHistoryPage = () => {
                 <TableCell>
                   <Chip
                     size="small"
-                    label={colors ? translate(`watcha.history.actions.${entry.action}`) : entry.action}
-                    sx={colors ? { bgcolor: colors.bg, color: colors.fg } : undefined}
+                    variant="outlined"
+                    color={color ?? "default"}
+                    label={color ? translate(`watcha.history.actions.${entry.action}`) : entry.action}
                   />
                 </TableCell>
                 <TableCell>{new Date(timeOf(entry)).toLocaleString()}</TableCell>

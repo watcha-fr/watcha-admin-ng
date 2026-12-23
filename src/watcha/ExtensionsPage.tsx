@@ -1,10 +1,20 @@
-import { Box, Button, Checkbox, FormControlLabel, Grid, Stack, TextField } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import {
+  CardContent,
+  Checkbox,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  InputAdornment,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { useEffect, useState } from "react";
 import { useNotify, useTranslate } from "react-admin";
 
 import { watchaPost } from "./api";
 import { useWatchaConfig } from "./useWatchaConfig";
-import { WatchaPage } from "./WatchaPage";
+import { WatchaPage, WatchaSaveToolbar } from "./WatchaPage";
 
 const PATH = "/_synapse/admin/v1/watcha_file_type_filter";
 
@@ -61,7 +71,10 @@ export const ExtensionsPage = () => {
 
   return (
     <WatchaPage title="watcha.extensions.title" state={state} error={error}>
-      <Stack spacing={2}>
+      <CardContent>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+          {translate("watcha.extensions.help")}
+        </Typography>
         <Grid container spacing={0}>
           {[...KNOWN, ...extra].map(ext => (
             <Grid key={ext} size={{ xs: 6, sm: 4, md: 3, lg: 2 }}>
@@ -72,27 +85,30 @@ export const ExtensionsPage = () => {
             </Grid>
           ))}
         </Grid>
-        <Stack direction="row" spacing={1} sx={{ maxWidth: 480 }}>
-          <TextField
-            size="small"
-            fullWidth
-            placeholder={translate("watcha.extensions.add_placeholder")}
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === "Enter") add();
-            }}
-          />
-          <Button variant="outlined" onClick={add}>
-            {translate("watcha.extensions.add")}
-          </Button>
-        </Stack>
-        <Box>
-          <Button variant="contained" onClick={save} disabled={saving}>
-            {translate("watcha.extensions.save")}
-          </Button>
-        </Box>
-      </Stack>
+        <TextField
+          variant="filled"
+          size="small"
+          sx={{ mt: 2, width: 320 }}
+          label={translate("watcha.extensions.add_placeholder")}
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === "Enter") add();
+          }}
+          slotProps={{
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton edge="end" onClick={add} aria-label={translate("watcha.extensions.add")}>
+                    <AddIcon />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+      </CardContent>
+      <WatchaSaveToolbar onSave={save} saving={saving} />
     </WatchaPage>
   );
 };

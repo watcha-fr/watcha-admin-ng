@@ -3,9 +3,9 @@
 import AddIcon from "@mui/icons-material/Add";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import {
-  Alert,
   Box,
   Button,
+  CardContent,
   Chip,
   Dialog,
   DialogActions,
@@ -149,27 +149,32 @@ export const TicketsPage = () => {
       state={portalOnly ? "ready" : loadState(isPending, error)}
       error={errorText(error, translate)}
       actions={
-        portal && (
-          <Button href={portal} target="_blank" rel="noopener noreferrer" endIcon={<OpenInNewIcon />}>
-            {translate("watcha.tickets.portal")}
-          </Button>
-        )
-      }
-    >
-      <Stack direction="row" sx={{ mb: 2, alignItems: "center", justifyContent: "space-between", gap: 2 }}>
-        <Typography variant="body2" color="text.secondary">
-          {translate(portalOnly ? "watcha.tickets.portal_only" : "watcha.tickets.description")}
-        </Typography>
-        <Stack direction="row" sx={{ gap: 1, flexShrink: 0 }}>
+        <>
           {!portalOnly && (
-            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)}>
+            <Button startIcon={<AddIcon />} onClick={() => setCreating(true)}>
               {translate("watcha.tickets.new")}
             </Button>
           )}
-        </Stack>
-      </Stack>
-      {portalOnly ? null : tickets.length === 0 ? (
-        <Alert severity="info">{translate("watcha.tickets.empty")}</Alert>
+          {portal && (
+            <Button href={portal} target="_blank" rel="noopener noreferrer" startIcon={<OpenInNewIcon />}>
+              {translate("watcha.tickets.portal")}
+            </Button>
+          )}
+        </>
+      }
+    >
+      {portalOnly ? (
+        <CardContent>
+          <Typography variant="body2" color="text.secondary">
+            {translate("watcha.tickets.portal_only")}
+          </Typography>
+        </CardContent>
+      ) : tickets.length === 0 ? (
+        <CardContent>
+          <Typography variant="body2" color="text.secondary">
+            {translate("watcha.tickets.empty")}
+          </Typography>
+        </CardContent>
       ) : (
         <Box sx={{ overflowX: "auto" }}>
           <Table size="small">

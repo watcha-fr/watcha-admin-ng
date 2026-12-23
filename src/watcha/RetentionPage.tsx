@@ -1,10 +1,19 @@
-import { Box, Button, Checkbox, FormControlLabel, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import {
+  CardContent,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  MenuItem,
+  Stack,
+  Switch,
+  TextField,
+} from "@mui/material";
 import { useEffect, useState } from "react";
 import { useNotify, useTranslate } from "react-admin";
 
 import { watchaPost } from "./api";
 import { useWatchaConfig } from "./useWatchaConfig";
-import { WatchaPage } from "./WatchaPage";
+import { WatchaPage, WatchaSaveToolbar } from "./WatchaPage";
 
 const PATH = "/_synapse/admin/v1/watcha_retention_config";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -72,44 +81,42 @@ export const RetentionPage = () => {
 
   return (
     <WatchaPage title="watcha.retention.title" state={state} error={error}>
-      <Stack spacing={2} sx={{ maxWidth: 720 }}>
-        <Typography>{translate("watcha.retention.intro")}</Typography>
-        <TextField
-          select
-          label={translate("watcha.retention.duration")}
-          value={preset}
-          onChange={e => setPreset(e.target.value)}
-        >
-          {[...PRESETS.map(p => p.key), "custom"].map(key => (
-            <MenuItem key={key} value={key}>
-              {translate(`watcha.retention.presets.${key}`)}
-            </MenuItem>
-          ))}
-        </TextField>
-        {preset === "custom" && (
+      <CardContent>
+        <Stack spacing={2} sx={{ maxWidth: 560 }}>
           <TextField
-            type="number"
-            label={translate("watcha.retention.days")}
-            value={customDays}
-            onChange={e => setCustomDays(e.target.value)}
-            slotProps={{ htmlInput: { min: 1, step: 1 } }}
-          />
-        )}
-        <Box>
-          <FormControlLabel
-            control={<Checkbox checked={allowOverride} onChange={e => setAllowOverride(e.target.checked)} />}
-            label={translate("watcha.retention.allow_override")}
-          />
-          <Typography variant="body2" color="text.secondary">
-            {translate("watcha.retention.allow_override_help")}
-          </Typography>
-        </Box>
-        <Box>
-          <Button variant="contained" onClick={save} disabled={saving}>
-            {translate("ra.action.save")}
-          </Button>
-        </Box>
-      </Stack>
+            select
+            variant="filled"
+            label={translate("watcha.retention.duration")}
+            helperText={translate("watcha.retention.intro")}
+            value={preset}
+            onChange={e => setPreset(e.target.value)}
+          >
+            {[...PRESETS.map(p => p.key), "custom"].map(key => (
+              <MenuItem key={key} value={key}>
+                {translate(`watcha.retention.presets.${key}`)}
+              </MenuItem>
+            ))}
+          </TextField>
+          {preset === "custom" && (
+            <TextField
+              type="number"
+              variant="filled"
+              label={translate("watcha.retention.days")}
+              value={customDays}
+              onChange={e => setCustomDays(e.target.value)}
+              slotProps={{ htmlInput: { min: 1, step: 1 } }}
+            />
+          )}
+          <FormControl>
+            <FormControlLabel
+              control={<Switch checked={allowOverride} onChange={e => setAllowOverride(e.target.checked)} />}
+              label={translate("watcha.retention.allow_override")}
+            />
+            <FormHelperText>{translate("watcha.retention.allow_override_help")}</FormHelperText>
+          </FormControl>
+        </Stack>
+      </CardContent>
+      <WatchaSaveToolbar onSave={save} saving={saving} />
     </WatchaPage>
   );
 };

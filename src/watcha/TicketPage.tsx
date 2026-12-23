@@ -1,11 +1,14 @@
 // One support ticket: the conversation with the support team, a reply box, and closing or reopening it.
 
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import DoneIcon from "@mui/icons-material/Done";
+import LockOpenIcon from "@mui/icons-material/LockOpen";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import SendIcon from "@mui/icons-material/Send";
 import { Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useNotify, useTranslate } from "react-admin";
+import { Toolbar, useNotify, useTranslate } from "react-admin";
 import { Link, useParams } from "react-router-dom";
 
 import { FileUpload, getTicket, isClosed, replyTicket, setTicketState, zammadTicketUrl } from "./supportTickets";
@@ -57,29 +60,32 @@ export const TicketPage = () => {
   const title = ticket ? `#${ticket.number} · ${ticket.title}` : "watcha.tickets.title";
 
   return (
-    <WatchaPage title={title} state={loadState(isPending, error)} error={errorText(error, translate)}>
-      {ticket && data && (
-        <Stack spacing={2} sx={{ maxWidth: 960 }}>
-          <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
-            <Button component={Link} to="/support" startIcon={<ArrowBackIcon />}>
-              {translate("watcha.tickets.back")}
-            </Button>
-            <TicketState state={ticket.state} />
-            <Typography variant="body2" color="text.secondary">
-              {translate("watcha.tickets.opened_on", { date: formatDate(ticket.created_at) })}
-            </Typography>
-            <Box sx={{ flexGrow: 1 }} />
+    <WatchaPage
+      title={title}
+      state={loadState(isPending, error)}
+      error={errorText(error, translate)}
+      filters={
+        <>
+          <Button component={Link} to="/support" startIcon={<ArrowBackIcon />}>
+            {translate("watcha.tickets.back")}
+          </Button>
+          {ticket && (
+            <>
+              <TicketState state={ticket.state} />
+              <Typography variant="body2" color="text.secondary">
+                {translate("watcha.tickets.opened_on", { date: formatDate(ticket.created_at) })}
+              </Typography>
+            </>
+          )}
+        </>
+      }
+      actions={
+        ticket &&
+        data && (
+          <>
             <Button
-              href={zammadTicketUrl(data.url, ticket.id)}
-              target="_blank"
-              rel="noopener noreferrer"
-              endIcon={<OpenInNewIcon />}
-            >
-              {translate("watcha.tickets.open_in_zammad")}
-            </Button>
-            <Button
-              variant="outlined"
               disabled={busy}
+              startIcon={isClosed(ticket.state) ? <LockOpenIcon /> : <DoneIcon />}
               onClick={() =>
                 isClosed(ticket.state)
                   ? run(() => setTicketState(id, "open"), "watcha.tickets.reopened")
@@ -88,49 +94,64 @@ export const TicketPage = () => {
             >
               {translate(isClosed(ticket.state) ? "watcha.tickets.reopen" : "watcha.tickets.close")}
             </Button>
-          </Stack>
-
-          {data.articles.map(article => {
-            const fromSupport = article.sender !== "Customer";
-            return (
-              <Box key={article.id} sx={{ pl: fromSupport ? 0 : { sm: 6 }, pr: fromSupport ? { sm: 6 } : 0 }}>
-                <Card
-                  variant="outlined"
-                  sx={{ borderLeft: 4, borderLeftColor: fromSupport ? "primary.main" : "divider" }}
-                >
-                  <CardContent>
-                    <Stack direction="row" sx={{ mb: 1, justifyContent: "space-between", gap: 1 }}>
-                      <Typography variant="subtitle2">
-                        {fromSupport
-                          ? article.from || translate("watcha.tickets.support_team")
-                          : translate("watcha.tickets.you")}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {formatDate(article.created_at)}
-                      </Typography>
-                    </Stack>
-                    <ArticleBody ticketId={id} article={article} />
-                  </CardContent>
-                </Card>
-              </Box>
-            );
-          })}
-
-          <MessageEditor
-            editor={editor}
-            label={translate("watcha.tickets.reply")}
-            helperText={isClosed(ticket.state) ? translate("watcha.tickets.reply_reopens") : undefined}
-            disabled={busy}
-            files={files}
-            setFiles={setFiles}
-          />
-          <FilePicker files={files} setFiles={setFiles} disabled={busy} others={() => editor.read().images} />
-          <Box>
-            <Button variant="contained" onClick={send} disabled={busy || editor.empty}>
+            <Button
+              href={zammadTicketUrl(data.url, ticket.id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              startIcon={<OpenInNewIcon />}
+            >
+              {translate("watcha.tickets.open_in_zammad")}
+            </Button>
+          </>
+        )
+      }
+    >
+      {ticket && data && (
+        <>
+          <CardContent>
+            <Stack spacing={2} sx={{ maxWidth: 960 }}>
+              {data.articles.map(article => {
+                const fromSupport = article.sender !== "Customer";
+                return (
+                  <Box key={article.id} sx={{ pl: fromSupport ? 0 : { sm: 6 }, pr: fromSupport ? { sm: 6 } : 0 }}>
+                    <Card
+                      variant="outlined"
+                      sx={{ borderLeft: 4, borderLeftColor: fromSupport ? "primary.main" : "divider" }}
+                    >
+                      <CardContent>
+                        <Stack direction="row" sx={{ mb: 1, justifyContent: "space-between", gap: 1 }}>
+                          <Typography variant="subtitle2">
+                            {fromSupport
+                              ? article.from || translate("watcha.tickets.support_team")
+                              : translate("watcha.tickets.you")}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {formatDate(article.created_at)}
+                          </Typography>
+                        </Stack>
+                        <ArticleBody ticketId={id} article={article} />
+                      </CardContent>
+                    </Card>
+                  </Box>
+                );
+              })}
+              <MessageEditor
+                editor={editor}
+                label={translate("watcha.tickets.reply")}
+                helperText={isClosed(ticket.state) ? translate("watcha.tickets.reply_reopens") : undefined}
+                disabled={busy}
+                files={files}
+                setFiles={setFiles}
+              />
+              <FilePicker files={files} setFiles={setFiles} disabled={busy} others={() => editor.read().images} />
+            </Stack>
+          </CardContent>
+          <Toolbar>
+            <Button variant="contained" startIcon={<SendIcon />} onClick={send} disabled={busy || editor.empty}>
               {translate("watcha.tickets.send")}
             </Button>
-          </Box>
-        </Stack>
+          </Toolbar>
+        </>
       )}
     </WatchaPage>
   );
