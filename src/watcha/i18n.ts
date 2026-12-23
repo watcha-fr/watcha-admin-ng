@@ -42,7 +42,7 @@ export const watchaMessages = {
         reopen: "Reopen",
         reply: "Reply",
         reply_reopens: "Replying reopens the request.",
-        you: "This server",
+        you: "You",
         support_team: "Watcha support",
         files: {
           add: "Attach a file",
@@ -317,7 +317,7 @@ export const watchaMessages = {
         reopen: "Rouvrir",
         reply: "Répondre",
         reply_reopens: "Répondre rouvre la demande.",
-        you: "Ce serveur",
+        you: "Vous",
         support_team: "Support Watcha",
         files: {
           add: "Joindre un fichier",
