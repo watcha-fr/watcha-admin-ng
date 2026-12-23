@@ -41,6 +41,8 @@ vi.mock("../components/ServerNotices", () => ({
 }));
 
 // watcha+
+vi.mock("../watcha/BackButton", () => ({ BackButton: () => null })); // watcha+
+
 vi.mock("../watcha/UserOverview", () => ({
   WatchaUserOverview: () => <span>user-overview</span>,
 }));

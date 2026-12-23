@@ -14,8 +14,8 @@ import {
 } from "@mui/material";
 import { DataProvider, useTranslate } from "ra-core";
 import { useDataProvider, useNotify, RaRecord, Title } from "react-admin";
-import CloseIcon from "@mui/icons-material/Close"; // watcha+
-import { Button as RaButton, Link } from "react-admin"; // watcha+
+import { TopToolbar } from "react-admin"; // watcha+
+import { BackButton } from "../watcha/BackButton"; // watcha+
 
 import { generateRandomMxId, generateRandomPassword } from "../synapse/synapse";
 import { forIdentityProvider } from "../watcha/users"; // watcha+
@@ -525,24 +525,17 @@ const FilePicker = () => {
   if (statsCards) allCards.push(...statsCards);
   if (startImportCard) allCards.push(startImportCard);
   if (resultsCard) allCards.push(resultsCard);
-  // watcha+ retour à la liste, sauf pendant un import
-  allCards.push(
-    <CardActions key="watcha-cancel">
-      <RaButton
-        component={Link}
-        to="/users"
-        label={importResults ? "ra.action.back" : "ra.action.cancel"}
-        disabled={progress !== null}
-      >
-        <CloseIcon />
-      </RaButton>
-    </CardActions>
-  );
-  // +watcha
 
   const cardContainer = <Card>{allCards}</Card>;
 
-  return [<Title defaultTitle={translate("import_users.title")} />, cardContainer];
+  // watcha! flèche de retour au-dessus de la carte
+  return [
+    <Title defaultTitle={translate("import_users.title")} />,
+    <TopToolbar key="watcha-back">
+      <BackButton to="/users" />
+    </TopToolbar>,
+    cardContainer,
+  ];
 };
 
 export const ImportFeature = FilePicker;

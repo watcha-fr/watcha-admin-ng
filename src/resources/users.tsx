@@ -61,6 +61,7 @@ import { ServerNoticeBulkButton, ServerNoticeButton } from "../components/Server
 import { DATE_FORMAT } from "../components/date";
 import { DeviceRemoveButton } from "../components/devices";
 import { MediaIDField, ProtectMediaButton, QuarantineMediaButton } from "../components/media";
+import { BackButton } from "../watcha/BackButton"; // watcha+
 import { WatchaUserCreate } from "../watcha/UserCreate"; // watcha+
 import { WatchaUserOverview } from "../watcha/UserOverview"; // watcha+
 import { PartnerField } from "../watcha/PartnerField"; // watcha+
@@ -258,6 +259,7 @@ const UserEditActions = () => {
 
   return (
     <TopToolbar>
+      <BackButton to="/users" /> {/* watcha+ */}
       {!record?.deactivated && <ServerNoticeButton />}
       <DeleteButton
         label="resources.users.action.erase"

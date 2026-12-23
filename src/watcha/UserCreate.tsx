@@ -1,14 +1,11 @@
-import CloseIcon from "@mui/icons-material/Close";
 import {
   BooleanInput,
-  Button,
   Create,
   CreateProps,
   FormDataConsumer,
-  SaveButton,
   SimpleForm,
   TextInput,
-  Toolbar,
+  TopToolbar,
   email,
   maxLength,
   regex,
@@ -17,18 +14,9 @@ import {
   useNotify,
   useRedirect,
 } from "react-admin";
-import { Link } from "react-admin";
 
+import { BackButton } from "./BackButton";
 import { userCreateErrorMessage } from "./users";
-
-const CreateToolbar = () => (
-  <Toolbar sx={{ gap: 1 }}>
-    <SaveButton />
-    <Button component={Link} to="/users" label="ra.action.cancel" size="medium">
-      <CloseIcon />
-    </Button>
-  </Toolbar>
-);
 
 export const WatchaUserCreate = (props: CreateProps) => {
   // The identifier is optional: given, it pre-provisions an account that already exists in the directory.
@@ -53,8 +41,16 @@ export const WatchaUserCreate = (props: CreateProps) => {
     );
 
   return (
-    <Create {...props} sx={{ "& .RaCreate-card": { maxWidth: 720 } }}>
-      <SimpleForm onSubmit={onSubmit} toolbar={<CreateToolbar />}>
+    <Create
+      {...props}
+      actions={
+        <TopToolbar>
+          <BackButton to="/users" />
+        </TopToolbar>
+      }
+      sx={{ "& .RaCreate-card": { maxWidth: 720 } }}
+    >
+      <SimpleForm onSubmit={onSubmit}>
         <TextInput source="email" type="email" label="watcha.users.fields.email" validate={validateEmail} />
         <TextInput
           source="id"

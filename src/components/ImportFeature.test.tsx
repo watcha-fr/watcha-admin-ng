@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react"; // watcha+
 
 const {
   mockedParseCsv,
@@ -35,11 +36,13 @@ vi.mock("react-admin", async importOriginal => {
   return {
     ...actual,
     Title: () => null,
-    Button: ({ label }: { label: string }) => <span>{label}</span>, // watcha+
+    TopToolbar: ({ children }: { children: ReactNode }) => <div>{children}</div>, // watcha+
     useDataProvider: mockedUseDataProvider,
     useNotify: () => mockedNotify,
   };
 });
+
+vi.mock("../watcha/BackButton", () => ({ BackButton: () => null })); // watcha+
 
 import { ImportFeature, doUserImport, verifyImportCsv } from "./ImportFeature";
 
