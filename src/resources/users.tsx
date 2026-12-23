@@ -54,6 +54,7 @@ import {
   useRecordContext,
   useTranslate,
 } from "react-admin";
+import { Link } from "react-admin"; // watcha+
 
 import AvatarField from "../components/AvatarField";
 import { ServerNoticeBulkButton, ServerNoticeButton } from "../components/ServerNotices";
@@ -84,7 +85,8 @@ const UserListActions = () => {
       <ColumnsButton /> {/* watcha+ */}
       <CreateButton />
       <ExportButton disabled={isPending || total === 0} maxResults={10000} />
-      <Button to="/import_users" label="watcha.users.csv_import">
+      <Button component={Link} to="/import_users" label="watcha.users.csv_import">
+        {/* watcha! le `to` seul ne donne pas d'adresse au lien */}
         <GetAppIcon sx={{ transform: "rotate(180deg)", fontSize: "20px" }} />
       </Button>
     </TopToolbar>
