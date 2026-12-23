@@ -21,7 +21,8 @@ const sidebar = (background: string, color: string) => ({
           // a wide table scrolls the page sideways: the menu stays at the left, above the content
           position: "sticky",
           left: 0,
-          zIndex: 2,
+          // RaLayout-content is a flex item with zIndex 2, later in the page
+          zIndex: 3,
         },
       },
     },
