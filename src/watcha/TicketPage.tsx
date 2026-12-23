@@ -4,7 +4,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNotify, useTranslate } from "react-admin";
 import { Link, useParams } from "react-router-dom";
 
@@ -25,6 +25,11 @@ export const TicketPage = () => {
   const [files, setFiles] = useState<FileUpload[]>([]);
   const [busy, setBusy] = useState(false);
   const ticket = data?.ticket;
+
+  // Opening the ticket marks the support's answer as seen for every admin: the menu badge follows.
+  useEffect(() => {
+    if (data) void queryClient.invalidateQueries({ queryKey: TICKETS_KEY, exact: true });
+  }, [data, queryClient]);
 
   const run = async (action: () => Promise<unknown>, done: string) => {
     setBusy(true);
