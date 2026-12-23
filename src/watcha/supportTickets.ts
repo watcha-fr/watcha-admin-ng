@@ -13,6 +13,7 @@ export interface Ticket {
   updated_at: string;
   last_contact_agent_at: string | null;
   article_count: number | null;
+  awaiting_reply?: boolean;
 }
 
 export interface Article {
@@ -140,15 +141,5 @@ export const articleText = (article: Pick<Article, "body" | "content_type">) => 
 
 export const zammadTicketUrl = (url: string, id: number) => `${url}/#ticket/zoom/${id}`;
 
-// Last version of each ticket the admin has opened, by ticket id: anything updated since then has moved on.
-export type SeenTickets = Record<string, string>;
-
-export const seenStoreKey = (userId: string | null) => `watcha.tickets_seen.${userId ?? ""}`;
-
-export const isUnread = (ticket: Pick<Ticket, "id" | "updated_at">, seen: SeenTickets | undefined) =>
-  seen !== undefined && (seen[ticket.id] === undefined || ticket.updated_at > seen[ticket.id]);
-
-export const withSeen = (seen: SeenTickets | undefined, tickets: Pick<Ticket, "id" | "updated_at">[]) => ({
-  ...seen,
-  ...Object.fromEntries(tickets.map(t => [String(t.id), t.updated_at])),
-});
+// The support wrote last on a ticket still open: it awaits this server, for all its admins until one replies or closes it.
+export const awaitsReply = (ticket: Pick<Ticket, "awaiting_reply">) => ticket.awaiting_reply === true;

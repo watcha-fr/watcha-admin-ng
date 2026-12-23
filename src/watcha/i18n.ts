@@ -53,8 +53,8 @@ export const watchaMessages = {
           total: "The files of a message cannot exceed 20 MB in all.",
         },
         zammad_error: "The support portal could not be reached. Try again in a moment.",
-        moved_on: "Updated since you last opened it",
-        moved_on_count: "%{smart_count} request moved on |||| %{smart_count} requests moved on",
+        moved_on: "The support answered: awaiting this server",
+        moved_on_count: "%{smart_count} request awaits a reply |||| %{smart_count} requests await a reply",
         states: {
           new: "New",
           open: "In progress",
@@ -328,8 +328,8 @@ export const watchaMessages = {
           total: "Les fichiers d'un message ne peuvent pas dépasser 20 Mo en tout.",
         },
         zammad_error: "Le portail de support est injoignable. Réessayez dans un instant.",
-        moved_on: "A avancé depuis votre dernière lecture",
-        moved_on_count: "%{smart_count} demande a avancé |||| %{smart_count} demandes ont avancé",
+        moved_on: "Le support a répondu : à traiter",
+        moved_on_count: "%{smart_count} demande attend une réponse |||| %{smart_count} demandes attendent une réponse",
         states: {
           new: "Nouvelle",
           open: "En cours",

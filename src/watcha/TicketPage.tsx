@@ -4,7 +4,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { Box, Button, Card, CardContent, Stack, TextField, Typography } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNotify, useTranslate } from "react-admin";
 import { Link, useParams } from "react-router-dom";
 
@@ -15,11 +15,10 @@ import {
   isClosed,
   replyTicket,
   setTicketState,
-  withSeen,
   zammadTicketUrl,
 } from "./supportTickets";
 import { ArticleAttachments, FilePicker, useAddFiles } from "./TicketAttachments";
-import { errorText, formatDate, loadState, TICKETS_KEY, TicketState, useSeenTickets } from "./TicketsPage";
+import { errorText, formatDate, loadState, TICKETS_KEY, TicketState } from "./TicketsPage";
 import { WatchaPage } from "./WatchaPage";
 
 export const TicketPage = () => {
@@ -34,11 +33,6 @@ export const TicketPage = () => {
   const { onPaste } = useAddFiles(files, setFiles);
   const [busy, setBusy] = useState(false);
   const ticket = data?.ticket;
-  const [seen, setSeen] = useSeenTickets();
-
-  useEffect(() => {
-    if (ticket && seen?.[ticket.id] !== ticket.updated_at) setSeen(withSeen(seen, [ticket]));
-  }, [ticket, seen, setSeen]);
 
   const run = async (action: () => Promise<unknown>, done: string) => {
     setBusy(true);
