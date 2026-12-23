@@ -69,6 +69,7 @@ export const watchaMessages = {
       },
       users: {
         fields: {
+          admin: "Administrator",
           email: "Email address",
           send_email: "Send the welcome email",
           disabled: "Disabled",
@@ -279,7 +280,12 @@ export const watchaMessages = {
       account_history: { name: "Historique des comptes |||| Historique des comptes" },
       message_retention: { name: "Profondeur des messages |||| Profondeur des messages" },
       users: {
-        fields: { user_type: "Type de compte", erased: "Effacé", show_locked: "Afficher les comptes verrouillés" },
+        fields: {
+          user_type: "Type de compte",
+          erased: "Effacé",
+          show_locked: "Afficher les comptes verrouillés",
+          admin: "Administrateur",
+        },
         helper: { password: "Changer le mot de passe déconnecte la personne de toutes ses sessions." },
       },
       destinations: {

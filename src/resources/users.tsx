@@ -57,7 +57,6 @@ import {
 import { Link } from "react-admin"; // watcha+
 
 import AvatarField from "../components/AvatarField";
-import { ServerNoticeBulkButton, ServerNoticeButton } from "../components/ServerNotices";
 import { DATE_FORMAT } from "../components/date";
 import { DeviceRemoveButton } from "../components/devices";
 import { MediaIDField, ProtectMediaButton, QuarantineMediaButton } from "../components/media";
@@ -187,7 +186,7 @@ const WatchaBulkEraseButton = () => {
 
 const UserBulkActionButtons = () => (
   <>
-    <ServerNoticeBulkButton />
+    {/* watcha! no server notices: not configured on Watcha servers */}
     <WatchaBulkEraseButton />
   </>
 );
@@ -254,13 +253,11 @@ const validateUser = [required(), maxLength(253), regex(/^[a-z0-9._=\-/]+$/, "sy
 const validateAddress = [required(), maxLength(255)];
 
 const UserEditActions = () => {
-  const record = useRecordContext();
   const translate = useTranslate();
 
   return (
     <TopToolbar>
       <BackButton to="/users" /> {/* watcha+ */}
-      {!record?.deactivated && <ServerNoticeButton />}
       <DeleteButton
         label="resources.users.action.erase"
         confirmTitle={translate("watcha.users.erase.title", { smart_count: 1 })} // watcha!

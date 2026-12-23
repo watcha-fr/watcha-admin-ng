@@ -31,7 +31,7 @@ export const CSV_HEADERS = [
   "Adresse e-mail",
   "Domaine",
   "Partenaire",
-  "Administrateur du serveur",
+  "Administrateur",
   "Désactivé",
   "Supprimé",
   "Date de création",

@@ -151,7 +151,7 @@ describe("users resource", () => {
 
     expect(screen.getByText("create-button")).toBeTruthy();
     expect(screen.getAllByRole("button")[0].textContent).toBe("false:10000");
-    expect(screen.getByText("server-notice-bulk")).toBeTruthy();
+    expect(screen.queryByText("server-notice-bulk")).toBeNull(); // watcha!
     expect(screen.getByTestId("bulk-delete").textContent).toBe("resources.users.action.erase");
     expect(screen.getByText("watcha.users.csv_import")).toBeTruthy();
     expect(screen.getAllByTestId("data-table")[0].getAttribute("data-row-click")).toBe("edit");
@@ -179,7 +179,7 @@ describe("users resource", () => {
   it("renders edit actions and detail tabs for active users", () => {
     render(<UserEdit />);
 
-    expect(screen.getByText("server-notice")).toBeTruthy();
+    expect(screen.queryByText("server-notice")).toBeNull(); // watcha!
     expect(screen.getAllByTestId("delete-button")[0].textContent).toBe("resources.users.action.erase");
     expect(screen.getByText('resources.users.name "Alice"')).toBeTruthy();
     expect(screen.getByText("device-remove-button")).toBeTruthy();
