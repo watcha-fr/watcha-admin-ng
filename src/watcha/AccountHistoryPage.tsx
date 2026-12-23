@@ -13,7 +13,7 @@ import {
   TextField,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslate } from "react-admin";
 
 import { watchaGet } from "./api";
@@ -29,6 +29,7 @@ export interface AuditEntry {
   user_id: string;
   display_name?: string;
   avatar_url?: string;
+  avatar_src?: string | null;
   action: string;
   email?: string;
   threepids?: { medium: string; address: string }[];
@@ -66,18 +67,48 @@ export const latestPerUser = (entries: AuditEntry[]) => {
   return [...latest.values()];
 };
 
+export type SortField = "user_id" | "display_name" | "email" | "action" | "timestamp";
+
+export interface Sort {
+  field: SortField;
+  ascending: boolean;
+}
+
+const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+
+// Empty values go last whatever the direction, so a sort never opens on blank cells.
+export const compareEntries = (sort: Sort, textOf: (entry: AuditEntry, field: SortField) => string) => {
+  const direction = sort.ascending ? 1 : -1;
+  return (a: AuditEntry, b: AuditEntry) => {
+    if (sort.field === "timestamp") return direction * (timeOf(a) - timeOf(b));
+    const left = textOf(a, sort.field);
+    const right = textOf(b, sort.field);
+    if (!left || !right) return Number(!left) - Number(!right);
+    return direction * collator.compare(left, right) || timeOf(b) - timeOf(a);
+  };
+};
+
+const EMAIL_FETCHES = 6;
+
+const fetchEmail = (userId: string) =>
+  watchaGet<{ threepids?: AuditEntry["threepids"] }>(`/_synapse/admin/v2/users/${encodeURIComponent(userId)}`).then(
+    user => user.threepids?.find(t => t.medium === "email")?.address ?? "",
+    () => ""
+  );
+
 const EntryAvatar = ({ entry }: { entry: AuditEntry }) => {
   const [src, setSrc] = useState<string>();
+  const mxc = entry.avatar_url || entry.avatar_src || undefined;
   useEffect(() => {
     let alive = true;
-    if (entry.avatar_url)
-      authenticatedThumbnail(entry.avatar_url).then(url => {
+    if (mxc)
+      authenticatedThumbnail(mxc).then(url => {
         if (alive) setSrc(url);
       });
     return () => {
       alive = false;
     };
-  }, [entry.avatar_url]);
+  }, [mxc]);
   return (
     <Avatar alt={entry.display_name || entry.user_id} src={src} sx={{ width: 32, height: 32 }}>
       {(entry.display_name || entry.user_id.replace(/^@/, ""))[0]?.toUpperCase()}
@@ -85,50 +116,74 @@ const EntryAvatar = ({ entry }: { entry: AuditEntry }) => {
   );
 };
 
-const EmailCell = ({ entry }: { entry: AuditEntry }) => {
-  const [email, setEmail] = useState(emailOfEntry(entry));
-
-  useEffect(() => {
-    if (email) return;
-    let alive = true;
-    watchaGet<{ threepids?: AuditEntry["threepids"] }>(
-      `/_synapse/admin/v2/users/${encodeURIComponent(entry.user_id)}`
-    ).then(
-      user => {
-        const found = user.threepids?.find(t => t.medium === "email")?.address;
-        if (alive && found) setEmail(found);
-      },
-      () => undefined
-    );
-    return () => {
-      alive = false;
-    };
-  }, [entry.user_id, email]);
-
-  return <>{email}</>;
-};
-
 export const AccountHistoryPage = () => {
   const translate = useTranslate();
   const { state, data, error } = useWatchaConfig<unknown>(PATH);
   const [search, setSearch] = useState("");
   const [action, setAction] = useState("");
-  const [ascending, setAscending] = useState(false);
+  const [sort, setSort] = useState<Sort>({ field: "timestamp", ascending: false });
   const [page, setPage] = useState(0);
   const [perPage, setPerPage] = useState(25);
+  // The log keeps no address: it is read from each account, once.
+  const [emails, setEmails] = useState<Record<string, string>>({});
+  const requested = useRef(new Set<string>());
+
+  const entries = useMemo(() => latestPerUser(entriesOf(data)), [data]);
+  const emailOf = useCallback((entry: AuditEntry) => emailOfEntry(entry) || emails[entry.user_id] || "", [emails]);
 
   const rows = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return latestPerUser(entriesOf(data))
+    const textOf = (entry: AuditEntry, field: SortField) => {
+      if (field === "email") return emailOf(entry);
+      if (field === "action")
+        return ACTION_COLORS[entry.action] ? translate(`watcha.history.actions.${entry.action}`) : entry.action;
+      if (field === "display_name") return entry.display_name ?? "";
+      return entry.user_id.replace(/^@/, "");
+    };
+    return entries
       .filter(e => !action || e.action === action)
       .filter(
-        e =>
-          !needle || [e.user_id, e.display_name, emailOfEntry(e)].some(value => value?.toLowerCase().includes(needle))
+        e => !needle || [e.user_id, e.display_name, emailOf(e)].some(value => value?.toLowerCase().includes(needle))
       )
-      .sort((a, b) => (ascending ? timeOf(a) - timeOf(b) : timeOf(b) - timeOf(a)));
-  }, [data, search, action, ascending]);
+      .sort(compareEntries(sort, textOf));
+  }, [entries, search, action, sort, emailOf, translate]);
 
-  useEffect(() => setPage(0), [search, action]);
+  const visible = useMemo(() => rows.slice(page * perPage, (page + 1) * perPage), [rows, page, perPage]);
+
+  useEffect(() => {
+    const wanted = sort.field === "email" ? entries : visible;
+    const missing = wanted.filter(e => !emailOfEntry(e) && !requested.current.has(e.user_id)).map(e => e.user_id);
+    if (!missing.length) return;
+    missing.forEach(id => requested.current.add(id));
+    const queue = [...missing];
+    const worker = async () => {
+      for (let id = queue.shift(); id; id = queue.shift()) {
+        const userId = id;
+        const email = await fetchEmail(userId);
+        setEmails(known => ({ ...known, [userId]: email }));
+      }
+    };
+    void Promise.all(Array.from({ length: Math.min(EMAIL_FETCHES, missing.length) }, worker));
+  }, [sort.field, entries, visible]);
+
+  useEffect(() => setPage(0), [search, action, sort]);
+
+  const sortBy = (field: SortField) =>
+    setSort(current =>
+      current.field === field ? { field, ascending: !current.ascending } : { field, ascending: field !== "timestamp" }
+    );
+
+  const header = (field: SortField, label: string) => (
+    <TableCell sortDirection={sort.field === field ? (sort.ascending ? "asc" : "desc") : false}>
+      <TableSortLabel
+        active={sort.field === field}
+        direction={sort.field === field && !sort.ascending ? "desc" : "asc"}
+        onClick={() => sortBy(field)}
+      >
+        {label}
+      </TableSortLabel>
+    </TableCell>
+  );
 
   return (
     <WatchaPage
@@ -142,9 +197,11 @@ export const AccountHistoryPage = () => {
             size="small"
             sx={{ minWidth: 260 }}
             label={translate("watcha.history.search")}
+            placeholder={translate("watcha.history.search_placeholder")}
             value={search}
             onChange={e => setSearch(e.target.value)}
             slotProps={{
+              inputLabel: { shrink: true },
               input: {
                 endAdornment: (
                   <InputAdornment position="end">
@@ -178,19 +235,15 @@ export const AccountHistoryPage = () => {
         <TableHead>
           <TableRow>
             <TableCell />
-            <TableCell>{translate("watcha.history.fields.user_id")}</TableCell>
-            <TableCell>{translate("watcha.history.fields.display_name")}</TableCell>
-            <TableCell>{translate("watcha.history.fields.email")}</TableCell>
-            <TableCell>{translate("watcha.history.action")}</TableCell>
-            <TableCell sortDirection={ascending ? "asc" : "desc"}>
-              <TableSortLabel active direction={ascending ? "asc" : "desc"} onClick={() => setAscending(!ascending)}>
-                {translate("watcha.history.fields.timestamp")}
-              </TableSortLabel>
-            </TableCell>
+            {header("user_id", translate("watcha.history.fields.user_id"))}
+            {header("display_name", translate("watcha.history.fields.display_name"))}
+            {header("email", translate("watcha.history.fields.email"))}
+            {header("action", translate("watcha.history.action"))}
+            {header("timestamp", translate("watcha.history.fields.timestamp"))}
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.slice(page * perPage, (page + 1) * perPage).map(entry => {
+          {visible.map(entry => {
             const color = ACTION_COLORS[entry.action];
             return (
               <TableRow key={`${entry.user_id}-${entry.timestamp}`}>
@@ -199,9 +252,7 @@ export const AccountHistoryPage = () => {
                 </TableCell>
                 <TableCell>{entry.user_id}</TableCell>
                 <TableCell>{entry.display_name}</TableCell>
-                <TableCell>
-                  <EmailCell entry={entry} />
-                </TableCell>
+                <TableCell>{emailOf(entry)}</TableCell>
                 <TableCell>
                   <Chip
                     size="small"
@@ -210,7 +261,7 @@ export const AccountHistoryPage = () => {
                     label={color ? translate(`watcha.history.actions.${entry.action}`) : entry.action}
                   />
                 </TableCell>
-                <TableCell>{new Date(timeOf(entry)).toLocaleString()}</TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap" }}>{new Date(timeOf(entry)).toLocaleString()}</TableCell>
               </TableRow>
             );
           })}

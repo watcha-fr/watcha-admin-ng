@@ -240,6 +240,7 @@ export const watchaMessages = {
       },
       history: {
         search: "Search",
+        search_placeholder: "Name, ID or email",
         action: "Status",
         all_actions: "All statuses",
         actions: {
@@ -527,6 +528,7 @@ export const watchaMessages = {
       },
       history: {
         search: "Rechercher",
+        search_placeholder: "Nom, identifiant ou adresse",
         action: "État",
         all_actions: "Tous les états",
         actions: {
