@@ -13,6 +13,7 @@ import {
   ArrayInput,
   BooleanField,
   BooleanInput,
+  BooleanInputProps,
   BulkDeleteButton,
   Button,
   Create,
@@ -52,6 +53,8 @@ import {
   useRecordContext,
   useTranslate,
 } from "react-admin";
+
+import { useWatch } from "react-hook-form"; // watcha+
 
 import AvatarField from "../components/AvatarField";
 import { ServerNoticeBulkButton, ServerNoticeButton } from "../components/ServerNotices";
@@ -96,6 +99,16 @@ const INACTIVE_CHOICES = [30, 90, 180, 365].map(days => ({
   id: days,
   name: `watcha.users.filters.inactive_${days}`,
 }));
+const STATUS_CHOICES = [
+  { id: "disabled", name: "watcha.users.filters.status_disabled" },
+  { id: "deleted", name: "watcha.users.filters.status_deleted" },
+];
+
+// un statut choisi l'emporte sur les interrupteurs Désactivés et Supprimés : ils sont grisés
+const StatusToggle = (props: BooleanInputProps) => {
+  const statusOnly = useWatch({ name: "status_only" });
+  return <BooleanInput {...props} disabled={!!statusOnly} />;
+};
 // +watcha
 
 // watcha! une seule ligne : recherche, inactivité, puis « Afficher : » et trois interrupteurs courts
@@ -113,11 +126,22 @@ const userFilters = [
     sx={{ minWidth: 260 }}
     alwaysOn
   />,
+  <SelectInput
+    label={false}
+    hiddenLabel
+    source="status_only"
+    choices={STATUS_CHOICES}
+    emptyText="watcha.users.filters.status_any"
+    helperText={false}
+    slotProps={{ select: { displayEmpty: true } }}
+    sx={{ minWidth: 220 }}
+    alwaysOn
+  />,
   <FilterCaption source="__show" label="watcha.users.filters.show" alwaysOn />,
   <BooleanInput label="watcha.users.filters.show_partners" source="partners" helperText={false} alwaysOn />,
   // locked = « Désactivé », deactivated = compte supprimé (vocabulaire de la fiche)
-  <BooleanInput label="watcha.users.filters.show_disabled" source="locked" helperText={false} alwaysOn />,
-  <BooleanInput label="watcha.users.filters.show_deleted" source="deactivated" helperText={false} alwaysOn />,
+  <StatusToggle label="watcha.users.filters.show_disabled" source="locked" helperText={false} alwaysOn />,
+  <StatusToggle label="watcha.users.filters.show_deleted" source="deactivated" helperText={false} alwaysOn />,
 ];
 
 // watcha+ confirmation explicite : Nextcloud et Keycloak sont supprimés aussi

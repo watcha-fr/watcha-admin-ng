@@ -715,11 +715,24 @@ export const deleteMedia = async ({
   return json as DeleteMediaResult;
 };
 
+const STATUS_ONLY_LIMIT = 100_000; // watcha+
+
 /** Main react-admin data provider plus Synapse-specific helper methods. */
 const dataProvider = {
   getList: async (resource, params) => {
-    const { user_id, name, guests, partners, inactive_days, deactivated, locked, search_term, destination, valid } =
-      params.filter;
+    const {
+      user_id,
+      name,
+      guests,
+      partners,
+      inactive_days,
+      status_only,
+      deactivated,
+      locked,
+      search_term,
+      destination,
+      valid,
+    } = params.filter;
     const { page, perPage } = params.pagination as PaginationPayload;
     const { field, order } = params.sort as SortPayload;
     const from = (page - 1) * perPage;
@@ -741,6 +754,18 @@ const dataProvider = {
     };
 
     const config = getCollectionResource(resource);
+
+    // watcha+ « Désactivés uniquement » / « Supprimés uniquement » : Synapse sait inclure ces comptes, pas s'y limiter
+    if (resource === "users" && (status_only === "disabled" || status_only === "deleted")) {
+      const all = { ...query, from: 0, limit: STATUS_ONLY_LIMIT, locked: true, deactivated: true };
+      const { json } = await fetchJsonFromAbsoluteUrl(buildCollectionUrl(resource, all));
+      const kept = mapResourceData(config, json).filter(user =>
+        status_only === "disabled" ? user.locked : user.deactivated
+      );
+      return { data: kept.slice(from, from + perPage), total: kept.length };
+    }
+    // +watcha
+
     const { json } = await fetchJsonFromAbsoluteUrl(buildCollectionUrl(resource, query));
 
     return {

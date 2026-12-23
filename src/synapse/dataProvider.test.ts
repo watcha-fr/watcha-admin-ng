@@ -24,6 +24,35 @@ describe("dataProvider", () => {
     storage.setItem("access_token", "access_token");
   });
 
+  it("keeps only disabled or deleted users when a status is chosen", async () => {
+    const users = [
+      { name: "@a:matrix.example.com", locked: true, deactivated: 0 },
+      { name: "@b:matrix.example.com", locked: false, deactivated: 1 },
+      { name: "@c:matrix.example.com", locked: true, deactivated: 0 },
+      { name: "@d:matrix.example.com", locked: false, deactivated: 0 },
+    ];
+    fetchMock.mockResponse(JSON.stringify({ users, total: 4 }));
+
+    const disabled = await dataProvider.getList("users", {
+      pagination: { page: 2, perPage: 1 },
+      sort: { field: "name", order: "ASC" },
+      filter: { status_only: "disabled", locked: false, deactivated: false },
+    });
+    const url = fetchMock.mock.calls[0][0] as string;
+    expect(url).toContain("locked=true");
+    expect(url).toContain("deactivated=true");
+    expect(url).toContain("from=0");
+    expect(disabled.total).toBe(2);
+    expect(disabled.data.map(u => u.id)).toEqual(["@c:matrix.example.com"]);
+
+    const deleted = await dataProvider.getList("users", {
+      pagination: { page: 1, perPage: 10 },
+      sort: { field: "name", order: "ASC" },
+      filter: { status_only: "deleted" },
+    });
+    expect(deleted.data.map(u => u.id)).toEqual(["@b:matrix.example.com"]);
+  });
+
   it("exposes small helper utilities", () => {
     expect(filterNullValues("displayname", null)).toBeUndefined();
     expect(filterNullValues("user_type", null)).toBeNull();
