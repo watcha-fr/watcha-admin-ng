@@ -21,17 +21,26 @@ import {
 } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { HttpError, useNotify, useTranslate } from "react-admin";
+import { HttpError, useNotify, useStore, useTranslate } from "react-admin";
 import { useNavigate } from "react-router-dom";
 
 import { isModuleMissing, LoadState } from "./api";
-import { createTicket, listTickets, stateColor, stateKey } from "./supportTickets";
+import { createTicket, isUnread, listTickets, SeenTickets, seenStoreKey, stateColor, stateKey } from "./supportTickets";
 import { WatchaPage } from "./WatchaPage";
 
 export const TICKETS_KEY = ["watcha-support-tickets"];
 
 export const useTickets = () =>
-  useQuery({ queryKey: TICKETS_KEY, queryFn: listTickets, retry: false, staleTime: 60_000 });
+  useQuery({
+    queryKey: TICKETS_KEY,
+    queryFn: listTickets,
+    retry: false,
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+  });
+
+export const useSeenTickets = () =>
+  useStore<SeenTickets | undefined>(seenStoreKey(localStorage.getItem("user_id")), undefined);
 
 export const loadState = (isPending: boolean, error: unknown): LoadState => {
   if (isPending) return "loading";
@@ -124,6 +133,7 @@ export const TicketsPage = () => {
   const translate = useTranslate();
   const navigate = useNavigate();
   const { data, isPending, error } = useTickets();
+  const [seen] = useSeenTickets();
   const [creating, setCreating] = useState(false);
   const tickets = data?.tickets ?? [];
 
@@ -160,7 +170,24 @@ export const TicketsPage = () => {
                   sx={{ cursor: "pointer" }}
                 >
                   <TableCell>{ticket.number}</TableCell>
-                  <TableCell sx={{ fontWeight: 500 }}>{ticket.title}</TableCell>
+                  <TableCell sx={{ fontWeight: isUnread(ticket, seen) ? 700 : 400 }}>
+                    {isUnread(ticket, seen) && (
+                      <Box
+                        component="span"
+                        title={translate("watcha.tickets.moved_on")}
+                        sx={{
+                          display: "inline-block",
+                          width: 8,
+                          height: 8,
+                          mr: 1,
+                          borderRadius: "50%",
+                          bgcolor: "error.main",
+                          verticalAlign: "middle",
+                        }}
+                      />
+                    )}
+                    {ticket.title}
+                  </TableCell>
                   <TableCell>
                     <TicketState state={ticket.state} />
                   </TableCell>

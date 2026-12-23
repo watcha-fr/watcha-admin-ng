@@ -52,6 +52,8 @@ export const watchaMessages = {
         support_team: "Watcha support",
         attachment_in_zammad: "Open the request in the support portal to download it",
         zammad_error: "The support portal could not be reached. Try again in a moment.",
+        moved_on: "Updated since you last opened it",
+        moved_on_count: "%{smart_count} request moved on |||| %{smart_count} requests moved on",
         states: {
           new: "New",
           open: "In progress",
@@ -324,6 +326,8 @@ export const watchaMessages = {
         support_team: "Support Watcha",
         attachment_in_zammad: "Ouvrez la demande sur le portail de support pour la télécharger",
         zammad_error: "Le portail de support est injoignable. Réessayez dans un instant.",
+        moved_on: "A avancé depuis votre dernière lecture",
+        moved_on_count: "%{smart_count} demande a avancé |||| %{smart_count} demandes ont avancé",
         states: {
           new: "Nouvelle",
           open: "En cours",

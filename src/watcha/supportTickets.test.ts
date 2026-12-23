@@ -1,4 +1,13 @@
-import { articleText, isClosed, stateColor, stateKey, zammadTicketUrl } from "./supportTickets";
+import {
+  articleText,
+  isClosed,
+  isUnread,
+  seenStoreKey,
+  stateColor,
+  stateKey,
+  withSeen,
+  zammadTicketUrl,
+} from "./supportTickets";
 
 describe("articleText", () => {
   it("keeps plain text as is", () => {
@@ -25,5 +34,26 @@ describe("ticket state", () => {
 
   it("links to the ticket in Zammad", () => {
     expect(zammadTicketUrl("https://support.test", 7)).toBe("https://support.test/#ticket/zoom/7");
+  });
+});
+
+describe("tickets that moved on", () => {
+  const ticket = { id: 7, updated_at: "2026-12-22T17:15:20.000Z" };
+
+  it("counts nothing before the first visit", () => {
+    expect(isUnread(ticket, undefined)).toBe(false);
+  });
+
+  it("flags a ticket updated since it was opened, or never opened", () => {
+    expect(isUnread(ticket, { 7: "2026-12-22T17:15:20.000Z" })).toBe(false);
+    expect(isUnread(ticket, { 7: "2026-12-22T17:04:37.000Z" })).toBe(true);
+    expect(isUnread(ticket, {})).toBe(true);
+  });
+
+  it("remembers the opened version", () => {
+    const seen = withSeen({ 3: "a" }, [ticket]);
+    expect(seen).toEqual({ 3: "a", 7: "2026-12-22T17:15:20.000Z" });
+    expect(isUnread(ticket, seen)).toBe(false);
+    expect(seenStoreKey("@a:b")).toBe("watcha.tickets_seen.@a:b");
   });
 });

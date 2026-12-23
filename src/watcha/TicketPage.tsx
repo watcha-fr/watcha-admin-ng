@@ -5,12 +5,20 @@ import AttachFileIcon from "@mui/icons-material/AttachFile";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { Box, Button, Card, CardContent, Chip, Stack, TextField, Typography } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNotify, useTranslate } from "react-admin";
 import { Link, useParams } from "react-router-dom";
 
-import { articleText, getTicket, isClosed, replyTicket, setTicketState, zammadTicketUrl } from "./supportTickets";
-import { errorText, formatDate, loadState, TICKETS_KEY, TicketState } from "./TicketsPage";
+import {
+  articleText,
+  getTicket,
+  isClosed,
+  replyTicket,
+  setTicketState,
+  withSeen,
+  zammadTicketUrl,
+} from "./supportTickets";
+import { errorText, formatDate, loadState, TICKETS_KEY, TicketState, useSeenTickets } from "./TicketsPage";
 import { WatchaPage } from "./WatchaPage";
 
 export const TicketPage = () => {
@@ -23,6 +31,11 @@ export const TicketPage = () => {
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const ticket = data?.ticket;
+  const [seen, setSeen] = useSeenTickets();
+
+  useEffect(() => {
+    if (ticket && seen?.[ticket.id] !== ticket.updated_at) setSeen(withSeen(seen, [ticket]));
+  }, [ticket, seen, setSeen]);
 
   const run = async (action: () => Promise<unknown>, done: string) => {
     setBusy(true);

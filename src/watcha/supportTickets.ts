@@ -78,3 +78,16 @@ export const articleText = (article: Pick<Article, "body" | "content_type">) => 
 };
 
 export const zammadTicketUrl = (url: string, id: number) => `${url}/#ticket/zoom/${id}`;
+
+// Last version of each ticket the admin has opened, by ticket id: anything updated since then has moved on.
+export type SeenTickets = Record<string, string>;
+
+export const seenStoreKey = (userId: string | null) => `watcha.tickets_seen.${userId ?? ""}`;
+
+export const isUnread = (ticket: Pick<Ticket, "id" | "updated_at">, seen: SeenTickets | undefined) =>
+  seen !== undefined && (seen[ticket.id] === undefined || ticket.updated_at > seen[ticket.id]);
+
+export const withSeen = (seen: SeenTickets | undefined, tickets: Pick<Ticket, "id" | "updated_at">[]) => ({
+  ...seen,
+  ...Object.fromEntries(tickets.map(t => [String(t.id), t.updated_at])),
+});
