@@ -162,17 +162,19 @@ export const TicketsPage = () => {
       title="watcha.tickets.title"
       state={portalOnly ? "ready" : loadState(isPending, error)}
       error={errorText(error, translate)}
+      actions={
+        portal && (
+          <Button href={portal} target="_blank" rel="noopener noreferrer" endIcon={<OpenInNewIcon />}>
+            {translate("watcha.tickets.portal")}
+          </Button>
+        )
+      }
     >
       <Stack direction="row" sx={{ mb: 2, alignItems: "center", justifyContent: "space-between", gap: 2 }}>
         <Typography variant="body2" color="text.secondary">
           {translate(portalOnly ? "watcha.tickets.portal_only" : "watcha.tickets.description")}
         </Typography>
         <Stack direction="row" sx={{ gap: 1, flexShrink: 0 }}>
-          {portal && (
-            <Button href={portal} target="_blank" rel="noopener noreferrer" endIcon={<OpenInNewIcon />}>
-              {translate("watcha.tickets.portal")}
-            </Button>
-          )}
           {!portalOnly && (
             <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)}>
               {translate("watcha.tickets.new")}
