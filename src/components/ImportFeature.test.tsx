@@ -35,6 +35,7 @@ vi.mock("react-admin", async importOriginal => {
   return {
     ...actual,
     Title: () => null,
+    Button: ({ label }: { label: string }) => <span>{label}</span>, // watcha+
     useDataProvider: mockedUseDataProvider,
     useNotify: () => mockedNotify,
   };
