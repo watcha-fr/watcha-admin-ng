@@ -41,6 +41,7 @@ import {
   RoomDirectoryPublishButton,
   RoomDirectoryUnpublishButton,
 } from "./room_directory";
+import { BackButton } from "../watcha/BackButton"; // watcha+
 import { MakeRoomAdminButton, RoomAdminField, RoomAdminsProvider } from "../watcha/RoomAdmin"; // watcha+
 import { WatchaRoomOverview } from "../watcha/RoomOverview"; // watcha+
 import { RoomNameCell, useRoomName } from "../watcha/RoomName"; // watcha+
@@ -71,6 +72,7 @@ const RoomShowActions = () => {
 
   return (
     <TopToolbar>
+      <BackButton to="/rooms" /> {/* watcha+ */}
       {publishButton}
       <MakeRoomAdminButton /> {/* watcha+ */}
       <DeleteButton

@@ -18,6 +18,10 @@ const sidebar = (background: string, color: string) => ({
           height: "auto",
           alignSelf: "stretch",
           backgroundColor: background,
+          // a wide table scrolls the page sideways: the menu stays at the left, above the content
+          position: "sticky",
+          left: 0,
+          zIndex: 2,
         },
       },
     },

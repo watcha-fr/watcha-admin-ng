@@ -45,6 +45,8 @@ const {
 }));
 
 // watcha+
+vi.mock("../watcha/BackButton", () => ({ BackButton: () => null })); // watcha+
+
 vi.mock("../watcha/RoomAdmin", () => ({
   MakeRoomAdminButton: () => <span>make-room-admin</span>,
   RoomAdminField: () => <span>room-admin</span>,
