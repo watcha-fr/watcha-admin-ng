@@ -7,3 +7,5 @@ export const SUPPORT_SERVERS = ["https://watchatest-core.watcha.fr"];
 
 export const supportUrl = (baseUrl?: string | null): string | undefined =>
   baseUrl && SUPPORT_SERVERS.includes(baseUrl.replace(/\/+$/, "")) ? `${SUPPORT_URL}/#login` : undefined;
+
+export const currentSupportUrl = () => supportUrl(localStorage.getItem("base_url"));

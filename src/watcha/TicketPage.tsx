@@ -69,7 +69,7 @@ export const TicketPage = () => {
       {ticket && data && (
         <Stack spacing={2} sx={{ maxWidth: 960 }}>
           <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
-            <Button component={Link} to="/tickets" startIcon={<ArrowBackIcon />}>
+            <Button component={Link} to="/support" startIcon={<ArrowBackIcon />}>
               {translate("watcha.tickets.back")}
             </Button>
             <TicketState state={ticket.state} />

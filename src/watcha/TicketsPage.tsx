@@ -1,6 +1,7 @@
 // Support tickets of the server, read and written through Synapse (option 2, next to the "Support" page).
 
 import AddIcon from "@mui/icons-material/Add";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import {
   Alert,
   Box,
@@ -36,6 +37,7 @@ import {
   stateKey,
 } from "./supportTickets";
 import { FilePicker, useAddFiles } from "./TicketAttachments";
+import { currentSupportUrl } from "./support";
 import { WatchaPage } from "./WatchaPage";
 
 export const TICKETS_KEY = ["watcha-support-tickets"];
@@ -97,7 +99,7 @@ const NewTicketDialog = ({ open, onClose }: { open: boolean; onClose: () => void
       setBody("");
       setFiles([]);
       onClose();
-      navigate(`/tickets/${ticket.id}`);
+      navigate(`/support/${ticket.id}`);
     } catch (e) {
       notify(errorText(e, translate), { type: "error" });
     } finally {
@@ -151,18 +153,34 @@ export const TicketsPage = () => {
   const [seen] = useSeenTickets();
   const [creating, setCreating] = useState(false);
   const tickets = data?.tickets ?? [];
+  const portal = currentSupportUrl() ?? (data ? `${data.url}/#login` : undefined);
+  // A server whose Synapse does not relay the requests yet still gets the portal.
+  const portalOnly = Boolean(portal) && isModuleMissing(error);
 
   return (
-    <WatchaPage title="watcha.tickets.title" state={loadState(isPending, error)} error={errorText(error, translate)}>
+    <WatchaPage
+      title="watcha.tickets.title"
+      state={portalOnly ? "ready" : loadState(isPending, error)}
+      error={errorText(error, translate)}
+    >
       <Stack direction="row" sx={{ mb: 2, alignItems: "center", justifyContent: "space-between", gap: 2 }}>
         <Typography variant="body2" color="text.secondary">
-          {translate("watcha.tickets.description")}
+          {translate(portalOnly ? "watcha.tickets.portal_only" : "watcha.tickets.description")}
         </Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)} sx={{ flexShrink: 0 }}>
-          {translate("watcha.tickets.new")}
-        </Button>
+        <Stack direction="row" sx={{ gap: 1, flexShrink: 0 }}>
+          {portal && (
+            <Button href={portal} target="_blank" rel="noopener noreferrer" endIcon={<OpenInNewIcon />}>
+              {translate("watcha.tickets.portal")}
+            </Button>
+          )}
+          {!portalOnly && (
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)}>
+              {translate("watcha.tickets.new")}
+            </Button>
+          )}
+        </Stack>
       </Stack>
-      {tickets.length === 0 ? (
+      {portalOnly ? null : tickets.length === 0 ? (
         <Alert severity="info">{translate("watcha.tickets.empty")}</Alert>
       ) : (
         <Box sx={{ overflowX: "auto" }}>
@@ -181,7 +199,7 @@ export const TicketsPage = () => {
                 <TableRow
                   key={ticket.id}
                   hover
-                  onClick={() => navigate(`/tickets/${ticket.id}`)}
+                  onClick={() => navigate(`/support/${ticket.id}`)}
                   sx={{ cursor: "pointer" }}
                 >
                   <TableCell>{ticket.number}</TableCell>

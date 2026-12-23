@@ -13,20 +13,14 @@ export const watchaMessages = {
       auth: {
         not_admin: "This account does not administer the server: the console is reserved for server administrators.",
       },
-      support: {
+      tickets: {
         title: "Support",
         menu: "Support",
-        heading: "Watcha support",
         description:
-          "Open a ticket or follow your requests on the Watcha support portal, in a new tab. Sign in with this server's support account (user name and password given by Watcha): its requests are the same as in Tickets.",
-        open: "Open the support portal",
-        unavailable: "No support portal is set up for this server.",
-      },
-      tickets: {
-        title: "Support tickets",
-        menu: "Tickets",
-        description:
-          "Requests of this server to the Watcha support team. They can also be followed on the support portal.",
+          "Requests of this server to the Watcha support team. They can also be followed on the support portal, with this server's support account (user name and password given by Watcha).",
+        portal: "Open the support portal",
+        portal_only:
+          "Open a ticket or follow your requests on the support portal, with this server's support account (user name and password given by Watcha).",
         new: "New request",
         empty: "No request yet.",
         number: "Number",
@@ -294,20 +288,14 @@ export const watchaMessages = {
       auth: {
         not_admin: "Ce compte n'administre pas le serveur : la console est réservée aux administrateurs du serveur.",
       },
-      support: {
+      tickets: {
         title: "Support",
         menu: "Support",
-        heading: "Support Watcha",
         description:
-          "Ouvrez un ticket ou suivez vos demandes sur le portail de support Watcha, dans un nouvel onglet. Connectez-vous avec le compte support de ce serveur (identifiant et mot de passe fournis par Watcha) : vous y retrouvez les mêmes demandes que dans Tickets.",
-        open: "Ouvrir le portail de support",
-        unavailable: "Aucun portail de support n'est configuré pour ce serveur.",
-      },
-      tickets: {
-        title: "Demandes au support",
-        menu: "Tickets",
-        description:
-          "Les demandes de ce serveur à l'équipe support Watcha. Elles se suivent aussi sur le portail de support.",
+          "Les demandes de ce serveur à l'équipe support Watcha. Elles se suivent aussi sur le portail de support, avec le compte support de ce serveur (identifiant et mot de passe fournis par Watcha).",
+        portal: "Ouvrir le portail de support",
+        portal_only:
+          "Ouvrez un ticket ou suivez vos demandes sur le portail de support, avec le compte support de ce serveur (identifiant et mot de passe fournis par Watcha).",
         new: "Nouvelle demande",
         empty: "Aucune demande pour l'instant.",
         number: "Numéro",

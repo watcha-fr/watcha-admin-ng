@@ -26,7 +26,6 @@ import dataProvider from "./synapse/dataProvider";
 import { WatchaLayout } from "./watcha/Layout"; // watcha+
 import { watchaMessages } from "./watcha/i18n"; // watcha+
 import { watchaResources } from "./watcha/resources"; // watcha+
-import SupportPage from "./watcha/SupportPage"; // watcha+
 import TicketPage from "./watcha/TicketPage"; // watcha+
 import TicketsPage from "./watcha/TicketsPage"; // watcha+
 import { watchaDarkTheme, watchaLightTheme } from "./watcha/theme"; // watcha+
@@ -88,20 +87,12 @@ const App = () => (
         path="/support"
         element={
           <Authenticated>
-            <SupportPage />
-          </Authenticated>
-        }
-      />
-      <Route
-        path="/tickets"
-        element={
-          <Authenticated>
             <TicketsPage />
           </Authenticated>
         }
       />
       <Route
-        path="/tickets/:id"
+        path="/support/:id"
         element={
           <Authenticated>
             <TicketPage />
