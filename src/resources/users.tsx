@@ -93,7 +93,7 @@ const UserListActions = () => {
 
 const UserPagination = () => <Pagination rowsPerPageOptions={[10, 25, 50, 100, 500, 1000]} />;
 
-// watcha+ menus titrés : recherche, dernière connexion, comptes, type ; les colonnes se choisissent à part
+// watcha+ menus titrés : recherche, comptes, type, dernière connexion ; les colonnes se choisissent à part
 const INACTIVE_CHOICES = [30, 90, 180, 365].map(days => ({
   id: days,
   name: `watcha.users.filters.inactive_${days}`,
@@ -139,15 +139,6 @@ const UserSearchInput = ({ source }: { source: string; alwaysOn?: boolean }) => 
 
 const userFilters = [
   <UserSearchInput source="name" alwaysOn />,
-  // comptes à relancer : plus vus depuis N jours, ou jamais vus
-  <SelectInput
-    {...FILTER_MENU}
-    label="watcha.users.filters.inactive_since"
-    source="inactive_days"
-    choices={INACTIVE_CHOICES}
-    emptyText="watcha.users.filters.inactive_any"
-    sx={{ minWidth: 220 }}
-  />,
   // locked = « Désactivé », deactivated = compte supprimé (vocabulaire de la fiche)
   <SelectInput
     {...FILTER_MENU}
@@ -164,6 +155,15 @@ const userFilters = [
     choices={TYPE_CHOICES}
     emptyText="watcha.users.filters.type_all"
     sx={{ minWidth: 170 }}
+  />,
+  // comptes à relancer : plus vus depuis N jours, ou jamais vus
+  <SelectInput
+    {...FILTER_MENU}
+    label="watcha.users.filters.inactive_since"
+    source="inactive_days"
+    choices={INACTIVE_CHOICES}
+    emptyText="watcha.users.filters.inactive_any"
+    sx={{ minWidth: 220 }}
   />,
 ];
 // +watcha
