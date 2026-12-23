@@ -1,5 +1,5 @@
 import {
-  articleText,
+  articleParts,
   awaitsReply,
   filesProblem,
   isImage,
@@ -9,15 +9,29 @@ import {
   zammadTicketUrl,
 } from "./supportTickets";
 
-describe("articleText", () => {
+describe("articleParts", () => {
   it("keeps plain text as is", () => {
-    expect(articleText({ body: " Bonjour <b>\n", content_type: "text/plain" })).toBe("Bonjour <b>");
+    expect(articleParts({ id: 1, body: " Bonjour <b>\n", content_type: "text/plain" })).toEqual([
+      { text: " Bonjour <b>" },
+    ]);
   });
 
   it("turns an HTML reply into text without running it", () => {
     const body =
       '<div>Bonjour,</div><div><br></div><p>C\'est corrigé.<img src=x onerror="alert(1)"></p><script>alert(2)</script>';
-    expect(articleText({ body, content_type: "text/html" })).toBe("Bonjour,\n\nC'est corrigé.");
+    expect(articleParts({ id: 1, body, content_type: "text/html" })).toEqual([{ text: "Bonjour,\n\nC'est corrigé." }]);
+  });
+
+  it("puts the images of the message in their place", () => {
+    const body =
+      '<div>Voici :</div><img src="/api/v1/ticket_attachment/2/19/5?view=inline"><div>et</div>' +
+      '<img src="/api/v1/ticket_attachment/2/18/6?view=inline"><img src="/api/v1/ticket_attachment/2/19/7">';
+    expect(articleParts({ id: 19, body, content_type: "text/html" })).toEqual([
+      { text: "Voici :" },
+      { image: 5 },
+      { text: "et" },
+      { image: 7 },
+    ]);
   });
 });
 

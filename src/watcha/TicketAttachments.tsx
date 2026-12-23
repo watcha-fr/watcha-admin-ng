@@ -3,12 +3,15 @@
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import { Box, Button, Chip, Dialog, Stack, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNotify, useTranslate } from "react-admin";
 
 import {
   ACCEPTED_TYPES,
+  Article,
+  articleParts,
   Attachment,
+  captureName,
   FileUpload,
   filesProblem,
   getAttachment,
@@ -19,48 +22,43 @@ import {
 const sizeLabel = (bytes: number) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
 
-// Adds files to the chosen ones, after checking them; pasted screenshots get a readable name.
-export const useAddFiles = (files: FileUpload[], setFiles: (files: FileUpload[]) => void) => {
+// Adds files to the chosen ones, after checking them against all those of the message (others: the images
+// placed in its text); pasted screenshots get a readable name.
+export const useAddFiles = (
+  files: FileUpload[],
+  setFiles: (files: FileUpload[]) => void,
+  others: () => { size: number }[] = () => []
+) => {
   const notify = useNotify();
   const add = async (added: File[], pasted = false) => {
     if (added.length === 0) return;
-    const problem = filesProblem(files, added);
+    const problem = filesProblem([...files, ...others()], added);
     if (problem) {
       notify(problem, { type: "warning" });
       return;
     }
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     const read = await Promise.all(
-      added.map((file, i) =>
-        readFile(
-          file,
-          pasted ? `capture-${stamp}${added.length > 1 ? `-${i + 1}` : ""}.${file.type.split("/")[1]}` : undefined
-        )
-      )
+      added.map((file, i) => readFile(file, pasted ? captureName(file.type, added.length > 1 ? i : 0) : undefined))
     );
     setFiles([...files, ...read]);
   };
-  const onPaste = (event: ClipboardEvent) => {
-    const pasted = Array.from(event.clipboardData.files);
-    if (pasted.length === 0) return;
-    event.preventDefault();
-    void add(pasted, true);
-  };
-  return { add, onPaste };
+  return { add };
 };
 
 export const FilePicker = ({
   files,
   setFiles,
   disabled,
+  others,
 }: {
   files: FileUpload[];
   setFiles: (files: FileUpload[]) => void;
   disabled?: boolean;
+  others?: () => { size: number }[];
 }) => {
   const translate = useTranslate();
   const input = useRef<HTMLInputElement>(null);
-  const { add } = useAddFiles(files, setFiles);
+  const { add } = useAddFiles(files, setFiles, others);
   return (
     <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
       <input
@@ -230,3 +228,37 @@ export const ArticleAttachments = ({
       )}
     </Stack>
   );
+
+// A message of the conversation: its text with the images in their place, then its attachments.
+export const ArticleBody = ({ ticketId, article }: { ticketId: string; article: Article }) => {
+  const parts = articleParts(article);
+  const byId = new Map(article.attachments.map(a => [a.id, a]));
+  const placed = new Set(parts.flatMap(part => ("image" in part ? [part.image] : [])));
+  return (
+    <>
+      <Stack spacing={1.5} sx={{ alignItems: "flex-start" }}>
+        {parts.map((part, i) => {
+          if ("text" in part)
+            return (
+              <Typography
+                key={i}
+                variant="body2"
+                sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", alignSelf: "stretch" }}
+              >
+                {part.text}
+              </Typography>
+            );
+          const attachment = byId.get(part.image);
+          return attachment ? (
+            <ImageAttachment key={i} ticketId={ticketId} articleId={article.id} attachment={attachment} />
+          ) : null;
+        })}
+      </Stack>
+      <ArticleAttachments
+        ticketId={ticketId}
+        articleId={article.id}
+        attachments={article.attachments.filter(a => !placed.has(a.id))}
+      />
+    </>
+  );
+};

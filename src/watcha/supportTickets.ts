@@ -29,8 +29,10 @@ export interface Article {
 export interface Attachment {
   id: number;
   filename: string;
-  size: string;
+  size: string | null;
   mime_type: string;
+  // Placed in the text of the message rather than listed under it.
+  inline?: boolean;
 }
 
 // A file to send, read in the browser: base64 data without the "data:" prefix.
@@ -39,12 +41,17 @@ export interface FileUpload {
   mime_type: string;
   data: string;
   size: number;
+  inline?: boolean;
 }
 
 export const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf", "text/plain"];
 export const MAX_FILES = 5;
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export const MAX_FILES_SIZE = 20 * 1024 * 1024;
+// Images that Zammad accepts in the text of a message; the others stay attachments.
+export const INLINE_TYPES = ["image/png", "image/jpeg"];
+// Where an image sits in the text sent to the relay: the n-th mark takes the n-th inline image.
+export const IMAGE_MARK = "\ufffc";
 
 // Why these files cannot be added to those already chosen, as a translation key; undefined when they can.
 export const filesProblem = (chosen: { size: number }[], added: { size: number; type: string }[]) => {
@@ -70,7 +77,12 @@ export const readFile = (file: File, name?: string) =>
     reader.readAsDataURL(file);
   });
 
-const toSend = (files: FileUpload[]) => files.map(({ filename, mime_type, data }) => ({ filename, mime_type, data }));
+const toSend = (files: FileUpload[]) =>
+  files.map(({ filename, mime_type, data, inline }) => ({ filename, mime_type, data, inline: Boolean(inline) }));
+
+// Name of a pasted screenshot, which comes without one.
+export const captureName = (type: string, index = 0) =>
+  `capture-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}${index ? `-${index + 1}` : ""}.${type.split("/")[1]}`;
 
 export const listTickets = async () =>
   (await fetchJsonFromStoredBaseUrl(TICKETS_PATH)).json as { url: string; tickets: Ticket[] };
@@ -130,13 +142,27 @@ export const stateColor = (state: string): "info" | "warning" | "success" | "def
 export const isClosed = (state: string) => state === "closed" || state === "merged";
 
 // Agent replies are HTML: shown as plain text, never injected into the page.
-export const articleText = (article: Pick<Article, "body" | "content_type">) => {
-  if (!article.content_type.includes("html")) return article.body.trim();
-  const doc = new DOMParser().parseFromString(article.body, "text/html");
-  doc.querySelectorAll("script, style").forEach(el => el.remove());
-  doc.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
-  doc.querySelectorAll("p, div, li, blockquote, tr, h1, h2, h3, h4").forEach(el => el.append("\n"));
-  return (doc.body.textContent ?? "").replace(/\n{3,}/g, "\n\n").trim();
+export type ArticlePart = { text: string } | { image: number };
+
+// The message as text and images in their place; an HTML reply is reduced to its text, never run.
+export const articleParts = (article: Pick<Article, "id" | "body" | "content_type">): ArticlePart[] => {
+  let text = article.body;
+  if (article.content_type.includes("html")) {
+    const doc = new DOMParser().parseFromString(article.body, "text/html");
+    doc.querySelectorAll("script, style").forEach(el => el.remove());
+    doc.querySelectorAll("img").forEach(img => {
+      const found = /\/api\/v1\/ticket_attachment\/\d+\/(\d+)\/(\d+)/.exec(img.getAttribute("src") ?? "");
+      img.replaceWith(found && Number(found[1]) === article.id ? `${IMAGE_MARK}${found[2]}${IMAGE_MARK}` : "");
+    });
+    doc.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+    doc.querySelectorAll("p, div, li, blockquote, tr, h1, h2, h3, h4").forEach(el => el.append("\n"));
+    text = (doc.body.textContent ?? "").replace(/\n{3,}/g, "\n\n");
+  }
+  return text.split(new RegExp(`${IMAGE_MARK}(\\d+)${IMAGE_MARK}`)).flatMap((piece, i): ArticlePart[] => {
+    if (i % 2 === 1) return [{ image: Number(piece) }];
+    const trimmed = piece.replace(/^\s*\n/, "").trimEnd();
+    return trimmed.trim() ? [{ text: trimmed }] : [];
+  });
 };
 
 export const zammadTicketUrl = (url: string, id: number) => `${url}/#ticket/zoom/${id}`;

@@ -27,7 +27,8 @@ import { useNavigate } from "react-router-dom";
 
 import { isModuleMissing, LoadState } from "./api";
 import { createTicket, FileUpload, awaitsReply, listTickets, stateColor, stateKey } from "./supportTickets";
-import { FilePicker, useAddFiles } from "./TicketAttachments";
+import { MessageEditor, useMessageEditor } from "./MessageEditor";
+import { FilePicker } from "./TicketAttachments";
 import { currentSupportUrl } from "./support";
 import { WatchaPage } from "./WatchaPage";
 
@@ -72,19 +73,19 @@ const NewTicketDialog = ({ open, onClose }: { open: boolean; onClose: () => void
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const editor = useMessageEditor();
   const [files, setFiles] = useState<FileUpload[]>([]);
-  const { onPaste } = useAddFiles(files, setFiles);
   const [sending, setSending] = useState(false);
 
   const send = async () => {
     setSending(true);
     try {
-      const ticket = await createTicket(title.trim(), body.trim(), files);
+      const { text, images } = editor.read();
+      const ticket = await createTicket(title.trim(), text, [...images, ...files]);
       await queryClient.invalidateQueries({ queryKey: TICKETS_KEY });
       notify("watcha.tickets.created", { type: "success", messageArgs: { number: ticket.number } });
       setTitle("");
-      setBody("");
+      editor.clear();
       setFiles([]);
       onClose();
       navigate(`/support/${ticket.id}`);
@@ -108,25 +109,23 @@ const NewTicketDialog = ({ open, onClose }: { open: boolean; onClose: () => void
             autoFocus
             required
           />
-          <TextField
-            label={translate("watcha.tickets.message")}
+          <MessageEditor
+            editor={editor}
+            label={`${translate("watcha.tickets.message")} *`}
             helperText={translate("watcha.tickets.message_help")}
-            value={body}
-            onChange={e => setBody(e.target.value)}
-            onPaste={onPaste}
-            slotProps={{ htmlInput: { maxLength: 10000 } }}
-            multiline
             minRows={6}
-            required
+            disabled={sending}
+            files={files}
+            setFiles={setFiles}
           />
-          <FilePicker files={files} setFiles={setFiles} disabled={sending} />
+          <FilePicker files={files} setFiles={setFiles} disabled={sending} others={() => editor.read().images} />
         </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={sending}>
           {translate("ra.action.cancel")}
         </Button>
-        <Button variant="contained" onClick={send} disabled={sending || !title.trim() || !body.trim()}>
+        <Button variant="contained" onClick={send} disabled={sending || !title.trim() || editor.empty}>
           {translate("watcha.tickets.send")}
         </Button>
       </DialogActions>
