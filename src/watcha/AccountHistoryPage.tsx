@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslate } from "react-admin";
 
 import { watchaGet } from "./api";
+import { defaultAvatarSx, initialOf } from "./defaultAvatar";
 import { authenticatedThumbnail } from "./identity";
 import { useWatchaConfig } from "./useWatchaConfig";
 import { WatchaPage } from "./WatchaPage";
@@ -110,8 +111,12 @@ const EntryAvatar = ({ entry }: { entry: AuditEntry }) => {
     };
   }, [mxc]);
   return (
-    <Avatar alt={entry.display_name || entry.user_id} src={src} sx={{ width: 32, height: 32 }}>
-      {(entry.display_name || entry.user_id.replace(/^@/, ""))[0]?.toUpperCase()}
+    <Avatar
+      alt={entry.display_name || entry.user_id}
+      src={src}
+      sx={[defaultAvatarSx(entry.user_id), { width: 32, height: 32, fontSize: 14 }]}
+    >
+      {initialOf(entry.display_name || entry.user_id)}
     </Avatar>
   );
 };

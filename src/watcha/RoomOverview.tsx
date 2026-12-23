@@ -58,7 +58,12 @@ export const WatchaRoomOverview = () => {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2, py: 1, width: "100%" }}>
       <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 3, alignItems: "flex-start" }}>
-        <AvatarField source="avatar_src" record={avatarRecord} sx={{ height: 96, width: 96 }} />
+        <AvatarField
+          source="avatar_src"
+          record={avatarRecord}
+          initialFrom={name}
+          sx={{ height: 96, width: 96, fontSize: 40 }}
+        />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="h6" sx={{ wordBreak: "break-word" }}>
             {name}

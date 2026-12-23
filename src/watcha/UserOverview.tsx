@@ -83,7 +83,7 @@ export const WatchaUserOverview = () => {
     <Box sx={{ width: "100%" }}>
       <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 4, width: "100%", mb: 2, mt: 1 }}>
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 180, gap: 2 }}>
-          <AvatarField source="avatar_src" sx={{ height: 120, width: 120 }} />
+          <AvatarField source="avatar_src" sx={{ height: 120, width: 120, fontSize: 48 }} />
           <UserInfoChips />
         </Box>
         <Box sx={{ flex: 1 }}>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"; // watcha+
 import { Avatar } from "@mui/material";
 import { useRecordContext } from "react-admin";
 
+import { defaultAvatarSx, initialOf } from "../watcha/defaultAvatar"; // watcha+
 import { authenticatedThumbnail } from "../watcha/identity"; // watcha+
 
 const AvatarField = ({ source, ...rest }) => {
@@ -23,8 +24,23 @@ const AvatarField = ({ source, ...rest }) => {
       alive = false;
     };
   }, [mxc]);
+  // Sans image, la lettre et la couleur d'Element.
+  const id = String(record?.id ?? record?.name ?? "");
+  const label = rest.initialFrom ?? record?.displayname ?? record?.name ?? record?.canonical_alias ?? id;
   // +watcha
-  return <Avatar alt={alt} classes={classes} sizes={sizes} src={authSrc ?? src} sx={sx} variant={variant} />; // watcha!
+  return (
+    // watcha!
+    <Avatar
+      alt={alt}
+      classes={classes}
+      sizes={sizes}
+      src={authSrc ?? src}
+      sx={[defaultAvatarSx(id), ...(Array.isArray(sx) ? sx : [sx])]}
+      variant={variant}
+    >
+      {initialOf(label)}
+    </Avatar>
+  );
 };
 
 export default AvatarField;
