@@ -1,6 +1,7 @@
 import {
   articleText,
   filesProblem,
+  isImage,
   isClosed,
   isUnread,
   seenStoreKey,
@@ -71,5 +72,13 @@ describe("filesProblem", () => {
     expect(filesProblem([png(1), png(1), png(1)], [png(1), png(1), png(1)])).toBe("watcha.tickets.files.count");
     expect(filesProblem([], [png(10 * 1024 * 1024 + 1)])).toBe("watcha.tickets.files.size");
     expect(filesProblem([png(9e6), png(9e6)], [png(9e6)])).toBe("watcha.tickets.files.total");
+  });
+});
+
+describe("isImage", () => {
+  it("copes with an attachment without type", () => {
+    expect(isImage("image/png")).toBe(true);
+    expect(isImage("application/pdf")).toBe(false);
+    expect(isImage(undefined)).toBe(false);
   });
 });

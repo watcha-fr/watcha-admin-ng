@@ -105,7 +105,8 @@ export const getAttachment = async (ticketId: string, articleId: number, attachm
   return { filename, blob: new Blob([bytes], { type: mime_type }) };
 };
 
-export const isImage = (mimeType: string) => mimeType.startsWith("image/");
+// Older relays give neither the type nor the id of an attachment.
+export const isImage = (mimeType?: string) => Boolean(mimeType?.startsWith("image/"));
 
 export const setTicketState = (id: string, state: "open" | "closed") =>
   fetchJsonFromStoredBaseUrl(`${TICKETS_PATH}/${encodeURIComponent(id)}`, {

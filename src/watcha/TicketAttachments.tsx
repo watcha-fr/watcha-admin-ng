@@ -185,8 +185,10 @@ export const ArticleAttachments = ({
 }) =>
   attachments.length === 0 ? null : (
     <Stack direction="row" sx={{ mt: 1.5, flexWrap: "wrap", gap: 1, alignItems: "flex-start" }}>
-      {attachments.map(a =>
-        isImage(a.mime_type) ? (
+      {attachments.map((a, i) =>
+        a.id === undefined ? (
+          <Chip key={i} size="small" variant="outlined" icon={<AttachFileIcon />} label={a.filename} />
+        ) : isImage(a.mime_type) ? (
           <ImageAttachment key={a.id} ticketId={ticketId} articleId={articleId} attachment={a} />
         ) : (
           <FileAttachment key={a.id} ticketId={ticketId} articleId={articleId} attachment={a} />
