@@ -89,6 +89,8 @@ export const watchaMessages = {
           alternative: "To block access reversibly, use the « Disabled » switch instead.",
         },
         filters: {
+          search: "Search",
+          search_placeholder: "Name or ID",
           inactive_since: "Last sign-in",
           inactive_any: "Any time",
           inactive_30: "Over 30 days ago",
@@ -373,6 +375,8 @@ export const watchaMessages = {
           alternative: "Pour bloquer l'accès de façon réversible, utilisez plutôt l'interrupteur « Désactivé ».",
         },
         filters: {
+          search: "Rechercher",
+          search_placeholder: "Nom ou identifiant",
           inactive_since: "Dernière connexion",
           inactive_any: "Peu importe",
           inactive_30: "Il y a plus de 30 jours",

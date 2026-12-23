@@ -7,7 +7,9 @@ import NotificationsIcon from "@mui/icons-material/Notifications";
 import PermMediaIcon from "@mui/icons-material/PermMedia";
 import PersonPinIcon from "@mui/icons-material/PersonPin";
 import SettingsInputComponentIcon from "@mui/icons-material/SettingsInputComponent";
+import SearchIcon from "@mui/icons-material/Search";
 import ViewListIcon from "@mui/icons-material/ViewList";
+import { InputAdornment } from "@mui/material";
 import {
   ArrayField,
   ArrayInput,
@@ -35,7 +37,6 @@ import {
   ReferenceManyField,
   ResourceProps,
   SaveButton,
-  SearchInput,
   SelectInput,
   SimpleForm,
   SimpleFormIterator,
@@ -112,8 +113,32 @@ const FILTER_MENU = {
   slotProps: { select: { displayEmpty: true }, inputLabel: { shrink: true } },
 } as const;
 
+// même hauteur et même titre que les menus ; le texte d'aide se traduit ici, TextInput ne traduit pas le placeholder
+const UserSearchInput = ({ source }: { source: string; alwaysOn?: boolean }) => {
+  const translate = useTranslate();
+  return (
+    <TextInput
+      source={source}
+      label="watcha.users.filters.search"
+      placeholder={translate("watcha.users.filters.search_placeholder")}
+      helperText={false}
+      sx={{ minWidth: 260 }}
+      slotProps={{
+        inputLabel: { shrink: true },
+        input: {
+          endAdornment: (
+            <InputAdornment position="end">
+              <SearchIcon color="disabled" />
+            </InputAdornment>
+          ),
+        },
+      }}
+    />
+  );
+};
+
 const userFilters = [
-  <SearchInput source="name" alwaysOn />,
+  <UserSearchInput source="name" alwaysOn />,
   // comptes à relancer : plus vus depuis N jours, ou jamais vus
   <SelectInput
     {...FILTER_MENU}
